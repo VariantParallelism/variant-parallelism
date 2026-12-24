@@ -21,7 +21,7 @@ It is a rewrite for current TensorFlow and Keras 3, not the code the papers were
 ## Install
 
 ```bash
-git clone https://github.com/Scalable-DNN/variant-parallelism && cd variant-parallelism
+git clone https://github.com/VariantParallelism/variant-parallelism && cd variant-parallelism
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[train,gpu,worker,dev]"   # training machine; leave out `gpu` without an NVIDIA GPU
 pip install -e ".[worker]"                 # edge device: NumPy and LiteRT only
@@ -43,23 +43,37 @@ other computers instead, run `vp worker` on each and follow [docs/devices.md](do
 
 ## Reproduce the papers
 
+One command per paper downloads the datasets, trains and evaluates all models, measures latency and
+draws every figure and table that contains measurements:
+
 ```bash
-python scripts/reproduce.py --gpus 0,1 --jobs-per-gpu 5
+./reproduce.sh vp       # Variant Parallelism: Fig. 5-7, Tables II, V, VI
+./reproduce.sh vip      # VIP: Fig. 1-5, Table I
 ```
 
-This trains and evaluates both papers on everything except ImageNet, and continues where it stopped
-if interrupted. Each `report.md` puts our numbers next to the published ones:
+or in a container, with nothing else installed:
 
-| paper | content | command |
+```bash
+docker run --rm --gpus all --shm-size 8g --user "$(id -u):$(id -g)" \
+  -v "$PWD/vp-data:/data" -v "$PWD/vp-runs:/runs" ghcr.io/variantparallelism/artifact vp
+```
+
+Figures appear in `runs/figures/`. An interrupted run continues when started again.
+
+| | VP | VIP |
 |---|---|---|
-| VP Table V, Fig. 5–7, Section IV-G | accuracy, top-k compression, all combinations, leave-one-out, failures | `vp evaluate runs/vp-DATASET` |
-| VP Table II | parameters and MACs | `manifest.json`, `tests/test_models.py` |
-| VP Table VI | latency on a device | `vp export RUN`, then `vp bench manifest.json` |
-| VIP Fig. 1–3, 5 | slices, diversity strategies, effect of distillation | `vp evaluate runs/vip-DATASET` |
+| check that everything runs | `./reproduce.sh vp --quick`, minutes | `./reproduce.sh vip --quick`, minutes |
+| full run on two NVIDIA A40 (46 GB), 40 cores, 128 GB RAM | about 12 hours | about 6 hours |
+| redraw from our results, no GPU | `vp figures vp --runs results` | `vp figures vip --runs results` |
+
+A smaller GPU works but takes longer; the number of parallel jobs adapts to its memory. ImageNet must be
+requested separately, and without it the ImageNet panels stay empty: see
+[docs/datasets.md](docs/datasets.md). Containers: [docs/docker.md](docs/docker.md).
 
 ## Results
 
-Top-1 accuracy in percent, one training run per dataset. Full reports are in [results/](results/).
+Top-1 accuracy in percent, one training run per dataset. Full reports are in [results/](results/), figures in
+[figures/](figures/).
 
 **VP**, all variants combined, each sending its top 2 classes (paper values in brackets):
 
@@ -102,6 +116,17 @@ device; combined accuracy is for k = 2 on the full test sets:
 Accuracy of every single model is in `results/quantization.json`
 (`scripts/quantization_accuracy.py`).
 
+Latency relative to MobileNetV2 matches Table VI: V1 to V6 are 12.8 to 2.4 times faster (float32), in the
+paper 13.2 to 2.5 times.
+
+![Accuracy for different k, reproduced and published](figures/vp/fig5.png)
+
+The dashed lines explain the high top-m accuracy at k = 1 in the paper: it counts classes tied at zero as
+hits.
+
+The multi-device runtime has been tested with separate processes on one server, not yet on separate
+devices.
+
 ## Layout
 
 ```
@@ -113,7 +138,10 @@ src/variant_parallelism/
   export.py                    TFLite export, checked against Keras
   legacy.py                    imports the original 2021-2023 checkpoints
   runtime/                     wire protocol, worker, master
+  figures.py                   figures and tables
 configs/                       one YAML file per experiment
+docker/                        images and a containerised cluster
+reproduce.sh                   one command per paper
 ```
 
 Offline evaluation and the master share `aggregate.py`, so reported accuracy is what a cluster delivers.

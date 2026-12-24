@@ -117,7 +117,11 @@ def _with_head(backbone: keras.Model, size: int, num_classes: int, name: str) ->
 def build_teacher(size: int, num_classes: int, weights: str | None = "imagenet") -> keras.Model:
     base = keras.applications.ResNet50(include_top=False, weights=weights,
                                        input_shape=(size, size, 3))
-    return _with_head(base, size, num_classes, "teacher")
+    net = _with_head(base, size, num_classes, "teacher")
+    if weights == "imagenet" and num_classes == 1000:  # the published classifier fits as it is
+        full = keras.applications.ResNet50(weights=weights)
+        net.get_layer("logits").set_weights(full.get_layer("predictions").get_weights())
+    return net
 
 
 def _backbone(net: keras.Model) -> keras.Model:
@@ -209,19 +213,23 @@ def train(cfg: VIPConfig, data_dir, out: str | Path, limit_steps: int | None = N
         net.save(tmp)
         tmp.rename(out / "variants" / f"{name}.keras")
         (out / "logs" / f"{name}.json").write_text(json.dumps(log))
+        if not log:
+            print(f"{name}: pretrained, not trained further", flush=True)
+            return
         last = next(v[-1] for k, v in reversed(log[-1].items()) if "accuracy" in k)
         print(f"{name}: train accuracy {100 * last:.2f}%, "
               f"{sum(p['seconds'] for p in log):.0f} s", flush=True)
 
     def batches(strategy="plain", member=0):
-        keep = None
-        if strategy == "imbalance":
-            if arrays is None:
-                raise ValueError("class imbalance is only implemented for in-memory datasets")
+        keep = subset = None
+        if strategy == "imbalance" and arrays is None:
+            focus = np.array_split(np.arange(info.num_classes), GROUPS)[member]
+            subset = (focus, cfg.imbalance_keep, f"-{cfg.seed}-{member}")
+        elif strategy == "imbalance":
             keep = imbalance_mask(arrays[1], info.num_classes, member, cfg.imbalance_keep,
                                   cfg.seed)
         ds = data.train_batches(cfg.dataset, data_dir, cfg.batch, 0.0, 0.0, arrays, keep,
-                                augment=cfg.student_flip)
+                                augment=cfg.student_flip, subset=subset)
         if strategy in ("filter", "crop"):
             ds = ds.map(lambda x, y: (view(x, strategy, member), y), data.AUTO)
         return ds.prefetch(data.AUTO)

@@ -110,3 +110,9 @@ A better teacher hardly changes this: from 78.4 to 82.9 for the teacher, the ens
 
 On CIFAR-10 the V3 student is *above* the paper (87.7 against 82.3), so one shared change is unlikely
 to fix both datasets. The original may have used other settings or another cut layer per dataset.
+
+### ImageNet
+
+Fig. 4 was not reproduced. The code exists (`configs/vip/imagenet.yaml`, `--imagenet train`) but was only
+tested for a few steps. It uses the published Keras weights of ResNet50 as the teacher: they reach 70.8 on
+the first 10 000 validation images, and the teacher in the paper has 70.5.

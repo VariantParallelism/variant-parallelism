@@ -1,0 +1,17 @@
+paper: vip
+dataset: imagenet
+input_size: 224           # not stated in the paper
+slices: [3]
+diversity_slice: 3        # V3, as in Figure 4
+strategies: [filter, crop, imbalance]
+kd_ablation: false
+kd_alpha: 0.1             # not stated; defaults of the Keras distillation example
+kd_temperature: 10.0
+imbalance_keep: 0.7
+teacher_frozen_epochs: 0  # the published ImageNet weights of ResNet50, used as they are
+teacher_finetune_epochs: 0
+frozen_epochs: 5
+frozen_lr: 1.0e-2
+finetune_epochs: 10
+finetune_lr: 1.0e-3
+batch: 128

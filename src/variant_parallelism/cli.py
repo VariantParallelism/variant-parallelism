@@ -68,6 +68,36 @@ def _evaluate(a):
     print(report.write(r, a.out or run).read_text())
 
 
+def _download(a):
+    from . import data
+
+    for name in a.datasets:
+        print(name, data.download(name, a.data), flush=True)
+
+
+def _sizes(a):
+    from . import models, vip
+    from .variants import BASELINE, IMAGENET, SMALL
+
+    rows = []
+    for spec in (BASELINE, *SMALL, *IMAGENET):
+        net = models.build_network(spec, 1000 if spec in IMAGENET else 10, weights=None)
+        rows.append({"name": spec.name, "macs": models.count_macs(net),
+                     "params": net.count_params()})
+    teacher = vip.build_teacher(224, 10, weights=None)
+    nets = [teacher, *(vip.build_student(teacher, i, f"s{i}") for i in vip.SLICES)]
+    Path(a.out).write_text(json.dumps(
+        {"vp": rows, "vip": [{"name": n.name, "params": n.count_params()} for n in nets]},
+        indent=1))
+    print(a.out)
+
+
+def _figures(a):
+    from .figures import draw
+
+    print(draw(a.paper, a.runs, a.out or Path(a.runs) / "figures" / a.paper, a.note))
+
+
 def _export(a):
     from .export import export_run
 
@@ -152,6 +182,7 @@ def _bench(a):
     root = Path(a.manifest).parent
     info = json.loads(Path(a.manifest).read_text())
     image = np.random.default_rng(0).integers(0, 256, (info["input_size"],) * 2 + (3,), np.uint8)
+    rows = []
     print(f"| variant | MB | median ms | p95 ms |\n|---|---|---|---|  ({a.threads} thread(s))")
     for v in info["variants"]:
         model = TFLiteModel((root / v["file"]).read_bytes(), a.threads)
@@ -163,6 +194,11 @@ def _bench(a):
                 times.append(1000 * (time.perf_counter() - t0))
         print(f"| {v['name']} | {v['bytes'] / 1e6:.2f} | {np.median(times):.2f} | "
               f"{np.percentile(times, 95):.2f} |", flush=True)
+        rows.append({"name": v["name"], "bytes": v["bytes"], "median_ms": float(np.median(times)),
+                     "p95_ms": float(np.percentile(times, 95))})
+    if a.out:
+        Path(a.out).write_text(json.dumps(
+            {"quant": info["quant"], "threads": a.threads, "variants": rows}, indent=1))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -192,6 +228,19 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--out")
     s.add_argument("--fresh", action="store_true", help="ignore cached predictions")
 
+    s = add("download", _download, "Download and prepare datasets")
+    s.add_argument("datasets", nargs="+")
+    s.add_argument("--data", default=data_dir)
+
+    s = add("sizes", _sizes, "Write MACs and parameters of all models as JSON")
+    s.add_argument("--out", default="model-sizes.json")
+
+    s = add("figures", _figures, "Draw all figures and tables of a paper from finished reports")
+    s.add_argument("paper", choices=("vp", "vip"))
+    s.add_argument("--runs", default="runs", help="folder with the vp-* or vip-* reports")
+    s.add_argument("--out", help="default: RUNS/figures/PAPER")
+    s.add_argument("--note", default="", help="watermark")
+
     s = add("export", _export, "Convert a run to TFLite models plus a manifest")
     s.add_argument("run")
     s.add_argument("--quant", choices=("float32", "dynamic", "int8"), default="dynamic")
@@ -209,6 +258,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("manifest")
     s.add_argument("--threads", type=int, default=1)
     s.add_argument("--runs", type=int, default=100)
+    s.add_argument("--out", help="also write the results as JSON")
 
     s = add("worker", _worker, "Run a worker node; the master sends it a model")
     s.add_argument("--host", default="0.0.0.0")
@@ -234,6 +284,7 @@ def main(argv: list[str] | None = None) -> None:
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s",
                         stream=sys.stderr)
+    logging.getLogger("fontTools").setLevel(logging.WARNING)
     a.fn(a)
 
 

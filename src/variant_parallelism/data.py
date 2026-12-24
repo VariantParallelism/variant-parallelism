@@ -54,6 +54,33 @@ def _stream(info: DatasetInfo, split: str, data_dir, shuffle_files: bool) -> tf.
     return ds.map(_prepare(info), AUTO, deterministic=not shuffle_files)
 
 
+def _stream_subset(info: DatasetInfo, data_dir, focus: np.ndarray, keep: float, seed: str):
+    """Training split with all images of the classes `focus` and a fixed share of the others."""
+    ds = tfds.load(info.tfds_name, split="train", data_dir=str(data_dir), shuffle_files=True,
+                   read_config=tfds.ReadConfig(add_tfds_id=True),
+                   decoders={"image": tfds.decode.SkipDecoding()})
+    chosen = tf.constant(np.isin(np.arange(info.num_classes), focus))
+
+    def wanted(ex):  # hashing the example id gives the same subset in every epoch
+        bucket = tf.strings.to_hash_bucket_fast(tf.strings.join([ex["tfds_id"], seed]), 10_000)
+        return chosen[ex["label"]] | (bucket < int(keep * 10_000))
+
+    prepare = _prepare(info)
+    return ds.filter(wanted).map(
+        lambda ex: prepare(tf.io.decode_jpeg(ex["image"], channels=3), ex["label"]), AUTO,
+        deterministic=False)
+
+
+def download(name: str, data_dir: str | Path) -> dict[str, int]:
+    """Download and prepare a dataset, and decode its training images into the shared cache."""
+    info = DATASETS[name]
+    builder = tfds.builder(info.tfds_name, data_dir=str(data_dir))
+    builder.download_and_prepare()
+    if info.in_memory:
+        load_arrays(name, "train", data_dir)
+    return {k: v.num_examples for k, v in builder.info.splits.items()}
+
+
 def load_arrays(name: str, split: str, data_dir: str | Path) -> tuple[np.ndarray, np.ndarray]:
     """Whole split as uint8 images and int labels, in a fixed order.
 
@@ -133,10 +160,12 @@ def index_batches(n: int, batch: int, keep: np.ndarray | None = None) -> tf.data
 
 
 def train_batches(name: str, data_dir, batch: int, mixup: float = 0.2, max_turn: float = 0.01,
-                  arrays=None, keep: np.ndarray | None = None, augment: bool = True):
+                  arrays=None, keep: np.ndarray | None = None, augment: bool = True,
+                  subset: tuple | None = None):
     """Training batches of (float images 0..255, one-hot labels).
 
-    `keep` is a boolean mask that restricts training to a fixed subset (VIP class imbalance).
+    `keep` is a boolean mask that restricts training to a fixed subset (VIP class imbalance);
+    `subset` = (classes, share, seed) does the same for datasets that do not fit in memory.
     """
     info = DATASETS[name]
     if info.in_memory:
@@ -151,7 +180,9 @@ def train_batches(name: str, data_dir, batch: int, mixup: float = 0.2, max_turn:
     else:
         if keep is not None:
             raise ValueError("training on a subset needs an in-memory dataset")
-        ds = _stream(info, "train", data_dir, True).shuffle(8192).batch(batch, drop_remainder=True)
+        ds = (_stream_subset(info, data_dir, *subset) if subset
+              else _stream(info, "train", data_dir, True))
+        ds = ds.shuffle(8192).batch(batch, drop_remainder=True)
 
     def fn(images, labels):
         images = tf.cast(images, tf.float32)

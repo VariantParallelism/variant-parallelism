@@ -1,0 +1,113 @@
+{
+ "vp": [
+  {
+   "name": "mobilenetv2",
+   "macs": 299507072,
+   "params": 2270794
+  },
+  {
+   "name": "v1",
+   "macs": 9624496,
+   "params": 294250
+  },
+  {
+   "name": "v2",
+   "macs": 17223552,
+   "params": 302378
+  },
+  {
+   "name": "v3",
+   "macs": 27089840,
+   "params": 310506
+  },
+  {
+   "name": "v4",
+   "macs": 39266368,
+   "params": 318634
+  },
+  {
+   "name": "v5",
+   "macs": 53796144,
+   "params": 326762
+  },
+  {
+   "name": "v6",
+   "macs": 70722176,
+   "params": 334890
+  },
+  {
+   "name": "v7",
+   "macs": 111217600,
+   "params": 343018
+  },
+  {
+   "name": "vim1",
+   "macs": 17167680,
+   "params": 1168344
+  },
+  {
+   "name": "vim2",
+   "macs": 30528000,
+   "params": 1317464
+  },
+  {
+   "name": "vim3",
+   "macs": 47944000,
+   "params": 1466584
+  },
+  {
+   "name": "vim4",
+   "macs": 69538560,
+   "params": 1615704
+  },
+  {
+   "name": "vim5",
+   "macs": 95434560,
+   "params": 1764824
+  },
+  {
+   "name": "vim6",
+   "macs": 125754880,
+   "params": 1913944
+  },
+  {
+   "name": "vim7",
+   "macs": 196896000,
+   "params": 1988504
+  }
+ ],
+ "vip": [
+  {
+   "name": "teacher",
+   "params": 23608202
+  },
+  {
+   "name": "s1",
+   "params": 104010
+  },
+  {
+   "name": "s2",
+   "params": 680458
+  },
+  {
+   "name": "s3",
+   "params": 3246218
+  },
+  {
+   "name": "s4",
+   "params": 5489802
+  },
+  {
+   "name": "s5",
+   "params": 9121162
+  },
+  {
+   "name": "s6",
+   "params": 15700362
+  },
+  {
+   "name": "s7",
+   "params": 20172170
+  }
+ ]
+}

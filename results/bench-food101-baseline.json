@@ -1,0 +1,12 @@
+{
+ "quant": "float32",
+ "threads": 1,
+ "variants": [
+  {
+   "name": "mobilenetv2",
+   "bytes": 9428100,
+   "median_ms": 5.949747748672962,
+   "p95_ms": 6.066149985417724
+  }
+ ]
+}

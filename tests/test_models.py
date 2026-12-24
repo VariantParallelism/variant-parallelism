@@ -9,18 +9,15 @@ keras = pytest.importorskip("keras")
 from variant_parallelism import models, vip  # noqa: E402
 from variant_parallelism.aggregate import compress, decompress, scale_factors  # noqa: E402
 from variant_parallelism.config import VIPConfig  # noqa: E402
+from variant_parallelism.report import PAPER_MACS  # noqa: E402
 from variant_parallelism.variants import BASELINE, IMAGENET, SMALL  # noqa: E402
-
-# Table II of the paper: millions of multiply-accumulates.
-MACS = dict(zip([s.name for s in (BASELINE, *SMALL, *IMAGENET)],
-                [300, 10, 17, 27, 40, 54, 71, 112, 17, 30, 47, 69, 95, 125, 196], strict=True))
 
 
 @pytest.mark.parametrize("spec", [BASELINE, SMALL[0], SMALL[6], IMAGENET[0], IMAGENET[6]],
                          ids=lambda s: s.name)
 def test_macs_match_table_2(spec):
     net = models.build_network(spec, 1000 if spec.width == 0.5 else 10, weights=None)
-    assert models.count_macs(net) / 1e6 == pytest.approx(MACS[spec.name], abs=1.0)
+    assert models.count_macs(net) / 1e6 == pytest.approx(PAPER_MACS[spec.name], abs=1.0)
 
 
 def test_training_ensemble_equals_runtime_aggregation():

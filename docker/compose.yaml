@@ -1,0 +1,23 @@
+# Five workers and a master on one machine, each in its own container with one CPU.
+#   export VP_MODELS=/path/with/manifest.json   VP_SAMPLES=/path/samples.npz
+#   docker compose -f docker/compose.yaml up --abort-on-container-exit --exit-code-from master
+# Stop a worker while it runs (`docker compose -f docker/compose.yaml kill v5`): answers go on.
+x-worker: &worker
+  image: ${VP_NODE_IMAGE:-ghcr.io/variantparallelism/node:latest}
+  build: {context: .., dockerfile: docker/node.Dockerfile}
+  command: [worker]
+  cpus: 1
+services:
+  v1: *worker
+  v2: *worker
+  v3: *worker
+  v4: *worker
+  v5: *worker
+  master:
+    image: ${VP_NODE_IMAGE:-ghcr.io/variantparallelism/node:latest}
+    depends_on: [v1, v2, v3, v4, v5]
+    volumes:
+      - ${VP_MODELS:?folder with manifest.json}:/models:ro
+      - ${VP_SAMPLES:?samples.npz}:/samples.npz:ro
+      - ./cluster.yaml:/cluster.yaml:ro
+    command: [master, /cluster.yaml, --manifest, /models/manifest.json, --images, /samples.npz]

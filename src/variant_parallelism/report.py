@@ -28,12 +28,28 @@ PAPER_FIG_5 = {
     "food101": {1: 76.91, 2: 77.62, 5: 77.76, 25: 77.92, 50: 78.0, 101: 78.09},
     "imagenet": {1: 68.5, 2: 69.0, 5: 69.0, 10: 69.0, 100: 69.05, 1000: 69.1},
 }
-# Figures 2 and 3 of the VIP paper: (baseline B, ensemble E, teacher T).
+PAPER_FIG_5_TOPM = {  # top-2 for CIFAR-10, top-5 otherwise
+    "cifar10": {1: 99.05, 2: 98.84, 5: 98.86, 10: 98.95},
+    "cifar100": {1: 99.32, 2: 96.04, 5: 95.76, 10: 95.84, 20: 95.72, 50: 96.03, 100: 95.92},
+    "food101": {1: 98.98, 2: 94.14, 5: 93.87, 25: 93.61, 50: 93.89, 101: 93.56},
+    "imagenet": {1: 93.1, 2: 88.0, 5: 88.0, 10: 88.0, 100: 88.0, 1000: 88.0},
+}
+# Table II: millions of multiply-accumulates.
+PAPER_MACS = dict(zip(
+    ["mobilenetv2", *(f"v{i}" for i in range(1, 8)), *(f"vim{i}" for i in range(1, 8))],
+    [300, 10, 17, 27, 40, 54, 71, 112, 17, 30, 47, 69, 95, 125, 196], strict=True))
+# Figures 2 to 4 of the VIP paper: (baseline B, ensemble E, teacher T), then Figures 1 and 5.
 PAPER_VIP = {
     "cifar10": {"filter": (85.0, 90.8, 95.4), "crop": (85.0, 90.9, 95.4),
                 "imbalance": (85.0, 90.0, 95.4)},
     "cifar100": {"filter": (76.8, 80.6, 83.6), "crop": (76.8, 81.6, 83.6),
                  "imbalance": (76.8, 81.6, 83.6)},
+    "imagenet": {"filter": (64.1, 65.9, 70.5), "crop": (64.1, 65.6, 70.5),
+                 "imbalance": (64.1, 65.6, 70.5)},
+    "fig1": {"without": [45, 56.6, 72.4, 79.2, 87.5, 92.9, 94.6],
+             "with": [50, 66, 82.3, 89, 93.5, 94.3, 94.9]},
+    "fig5": {"without": [80.6, 72.3, 81.1, 73.1, 75.8, 75.6, 79, 80, 74.3, 79.2, 80.2],
+             "with": [82.7, 75.9, 83, 74, 79.8, 78.6, 82.6, 85.1, 76.4, 81.5, 90]},
 }
 
 

@@ -9,7 +9,7 @@ Any Linux or macOS machine with Python 3.10 or newer (Raspberry Pi OS 64-bit, Je
 
 ```bash
 python3 -m venv ~/vp && . ~/vp/bin/activate
-pip install "variant-parallelism[worker] @ git+https://github.com/Scalable-DNN/variant-parallelism"
+pip install "variant-parallelism[worker] @ git+https://github.com/VariantParallelism/variant-parallelism"
 export VP_TOKEN=choose-a-secret
 vp worker --threads 4
 ```
