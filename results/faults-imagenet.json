@@ -1,0 +1,83 @@
+[
+  {
+    "phase": "all nodes",
+    "alive": 7,
+    "answers": 7.0,
+    "unanswered": 0,
+    "top1": 66.33333333333333,
+    "p50_ms": 12.717034667730331,
+    "p99_ms": 14.654331104829906
+  },
+  {
+    "phase": "vim7 too slow",
+    "alive": 7,
+    "answers": 6.0,
+    "unanswered": 0,
+    "top1": 65.0,
+    "p50_ms": 100.17170896753669,
+    "p99_ms": 100.20237262360752
+  },
+  {
+    "phase": "vim7 killed",
+    "alive": 6,
+    "answers": 6.0,
+    "unanswered": 0,
+    "top1": 65.0,
+    "p50_ms": 8.643242064863443,
+    "p99_ms": 9.509161440655589
+  },
+  {
+    "phase": "vim6 killed",
+    "alive": 5,
+    "answers": 5.0,
+    "unanswered": 0,
+    "top1": 64.0,
+    "p50_ms": 6.534019019454718,
+    "p99_ms": 7.220288496464491
+  },
+  {
+    "phase": "vim5 killed",
+    "alive": 4,
+    "answers": 4.0,
+    "unanswered": 0,
+    "top1": 63.666666666666664,
+    "p50_ms": 4.885460715740919,
+    "p99_ms": 5.377065157517791
+  },
+  {
+    "phase": "vim4 killed",
+    "alive": 3,
+    "answers": 3.0,
+    "unanswered": 0,
+    "top1": 58.0,
+    "p50_ms": 3.53713845834136,
+    "p99_ms": 3.942995788529515
+  },
+  {
+    "phase": "vim3 killed",
+    "alive": 2,
+    "answers": 2.0,
+    "unanswered": 0,
+    "top1": 56.0,
+    "p50_ms": 2.350098453462124,
+    "p99_ms": 2.677880814298987
+  },
+  {
+    "phase": "vim2 killed",
+    "alive": 1,
+    "answers": 1.0,
+    "unanswered": 0,
+    "top1": 46.666666666666664,
+    "p50_ms": 1.3797017745673656,
+    "p99_ms": 1.6768566053360692
+  },
+  {
+    "phase": "all restarted",
+    "alive": 7,
+    "answers": 7.0,
+    "unanswered": 0,
+    "top1": 66.33333333333333,
+    "p50_ms": 13.270450755953789,
+    "p99_ms": 15.418528830632567
+  }
+]

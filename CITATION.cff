@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: If you use this software, please cite the papers.
+title: Variant Parallelism
+type: software
+authors:
+  - {family-names: Asadi, given-names: Navidreza}
+preferred-citation:
+  type: article
+  title: "Variant Parallelism: Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices"
+  authors:
+    - {family-names: Asadi, given-names: Navidreza}
+    - {family-names: Goudarzi, given-names: Maziar}
+  journal: IEEE Internet of Things Journal
+  volume: 11
+  issue: 1
+  start: 345
+  end: 352
+  year: 2024
+  doi: 10.1109/JIOT.2023.3285877
+references:
+  - type: conference-paper
+    title: Variant Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI
+    authors:
+      - {family-names: Asadi, given-names: Navidreza}
+      - {family-names: Dutta, given-names: Sagnik}
+      - {family-names: Kellerer, given-names: Wolfgang}
+    collection-title: IEEE GLOBECOM 2025
+    year: 2025

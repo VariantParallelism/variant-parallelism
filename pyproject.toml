@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "variant-parallelism"
+version = "0.1.0"
+description = "Variant Parallelism (IoT-J 2024) and VIP (GLOBECOM 2025): fault-tolerant distributed inference with lightweight model variants"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "pyyaml>=6"]
+
+[project.optional-dependencies]
+# Edge devices only need this one.
+worker = ["ai-edge-litert>=1.2"]
+# Training, evaluation and model export.
+train = ["tensorflow>=2.18", "keras>=3.6", "tensorflow-datasets>=4.9.6", "importlib_resources", "scipy", "matplotlib>=3.8"]
+gpu = ["tensorflow[and-cuda]>=2.18"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+vp = "variant_parallelism.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/variant_parallelism"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

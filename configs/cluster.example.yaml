@@ -1,0 +1,9 @@
+# One entry per device. Leave out `variant` to assign the variants in order.
+k: 2
+deadline_ms: 200
+nodes:
+  - {host: 192.168.1.11, port: 7700, variant: v1}   # weakest device, smallest variant
+  - {host: 192.168.1.12, port: 7700, variant: v2}
+  - {host: 192.168.1.13, port: 7700, variant: v3}
+  - {host: 192.168.1.14, port: 7700, variant: v4}
+  - {host: 192.168.1.15, port: 7700, variant: v5}

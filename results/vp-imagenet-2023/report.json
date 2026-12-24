@@ -1,0 +1,281 @@
+{
+ "dataset": "imagenet",
+ "num_test": 50000,
+ "k": 2,
+ "top_m": 5,
+ "single": {
+  "vim1": {
+   "top1": 50.88,
+   "top5": 75.288,
+   "paper_top1": 48.8
+  },
+  "vim2": {
+   "top1": 56.43,
+   "top5": 79.922,
+   "paper_top1": 54.7
+  },
+  "vim3": {
+   "top1": 59.598,
+   "top5": 82.072,
+   "paper_top1": 57.9
+  },
+  "vim4": {
+   "top1": 61.828,
+   "top5": 84.006,
+   "paper_top1": 61.0
+  },
+  "vim5": {
+   "top1": 63.236000000000004,
+   "top5": 84.622,
+   "paper_top1": 62.25
+  },
+  "vim6": {
+   "top1": 64.446,
+   "top5": 85.50999999999999,
+   "paper_top1": 63.2
+  },
+  "vim7": {
+   "top1": 66.018,
+   "top5": 86.61999999999999,
+   "paper_top1": 64.9
+  }
+ },
+ "k_sweep": {
+  "1": {
+   "top1": 69.068,
+   "top5": 81.674,
+   "top5_keras_ties": 93.91199999999999,
+   "bytes_per_node": 2,
+   "paper_top1": 68.5
+  },
+  "2": {
+   "top1": 69.516,
+   "top5": 86.792,
+   "top5_keras_ties": 88.402,
+   "bytes_per_node": 12,
+   "paper_top1": 69.0
+  },
+  "5": {
+   "top1": 69.55799999999999,
+   "top5": 88.11,
+   "top5_keras_ties": 88.11,
+   "bytes_per_node": 30,
+   "paper_top1": 69.0
+  },
+  "10": {
+   "top1": 69.58800000000001,
+   "top5": 88.342,
+   "top5_keras_ties": 88.342,
+   "bytes_per_node": 60,
+   "paper_top1": 69.0
+  },
+  "20": {
+   "top1": 69.572,
+   "top5": 88.36,
+   "top5_keras_ties": 88.36,
+   "bytes_per_node": 120,
+   "paper_top1": null
+  },
+  "50": {
+   "top1": 69.57600000000001,
+   "top5": 88.35,
+   "top5_keras_ties": 88.35,
+   "bytes_per_node": 300,
+   "paper_top1": null
+  },
+  "100": {
+   "top1": 69.574,
+   "top5": 88.35,
+   "top5_keras_ties": 88.35,
+   "bytes_per_node": 600,
+   "paper_top1": 69.05
+  },
+  "1000": {
+   "top1": 69.574,
+   "top5": 88.352,
+   "top5_keras_ties": 88.352,
+   "bytes_per_node": 4000,
+   "paper_top1": 69.1
+  }
+ },
+ "ensemble": {
+  "top1": 69.516,
+  "top5": 86.792
+ },
+ "standard_error": 0.20587014081697227,
+ "subsets": {
+  "vim1": 50.88,
+  "vim2": 56.43,
+  "vim3": 59.598,
+  "vim4": 61.828,
+  "vim5": 63.236000000000004,
+  "vim6": 64.446,
+  "vim7": 66.018,
+  "vim1+vim2": 57.752,
+  "vim1+vim3": 60.678,
+  "vim1+vim4": 62.773999999999994,
+  "vim1+vim5": 64.018,
+  "vim1+vim6": 65.11200000000001,
+  "vim1+vim7": 66.61399999999999,
+  "vim2+vim3": 61.541999999999994,
+  "vim2+vim4": 63.376,
+  "vim2+vim5": 64.544,
+  "vim2+vim6": 65.608,
+  "vim2+vim7": 67.018,
+  "vim3+vim4": 64.088,
+  "vim3+vim5": 65.172,
+  "vim3+vim6": 66.008,
+  "vim3+vim7": 67.29,
+  "vim4+vim5": 65.822,
+  "vim4+vim6": 66.574,
+  "vim4+vim7": 67.85,
+  "vim5+vim6": 66.498,
+  "vim5+vim7": 67.728,
+  "vim6+vim7": 67.938,
+  "vim1+vim2+vim3": 61.73800000000001,
+  "vim1+vim2+vim4": 63.59,
+  "vim1+vim2+vim5": 64.84,
+  "vim1+vim2+vim6": 65.866,
+  "vim1+vim2+vim7": 67.362,
+  "vim1+vim3+vim4": 64.36,
+  "vim1+vim3+vim5": 65.404,
+  "vim1+vim3+vim6": 66.266,
+  "vim1+vim3+vim7": 67.67800000000001,
+  "vim1+vim4+vim5": 65.984,
+  "vim1+vim4+vim6": 66.792,
+  "vim1+vim4+vim7": 68.096,
+  "vim1+vim5+vim6": 66.82000000000001,
+  "vim1+vim5+vim7": 68.04599999999999,
+  "vim1+vim6+vim7": 68.218,
+  "vim2+vim3+vim4": 64.546,
+  "vim2+vim3+vim5": 65.628,
+  "vim2+vim3+vim6": 66.628,
+  "vim2+vim3+vim7": 67.826,
+  "vim2+vim4+vim5": 66.23400000000001,
+  "vim2+vim4+vim6": 67.06800000000001,
+  "vim2+vim4+vim7": 68.282,
+  "vim2+vim5+vim6": 67.022,
+  "vim2+vim5+vim7": 68.246,
+  "vim2+vim6+vim7": 68.42399999999999,
+  "vim3+vim4+vim5": 66.472,
+  "vim3+vim4+vim6": 67.266,
+  "vim3+vim4+vim7": 68.46799999999999,
+  "vim3+vim5+vim6": 67.276,
+  "vim3+vim5+vim7": 68.54,
+  "vim3+vim6+vim7": 68.71000000000001,
+  "vim4+vim5+vim6": 67.636,
+  "vim4+vim5+vim7": 68.696,
+  "vim4+vim6+vim7": 68.796,
+  "vim5+vim6+vim7": 68.67,
+  "vim1+vim2+vim3+vim4": 64.586,
+  "vim1+vim2+vim3+vim5": 65.64,
+  "vim1+vim2+vim3+vim6": 66.604,
+  "vim1+vim2+vim3+vim7": 68.01,
+  "vim1+vim2+vim4+vim5": 66.38199999999999,
+  "vim1+vim2+vim4+vim6": 67.192,
+  "vim1+vim2+vim4+vim7": 68.372,
+  "vim1+vim2+vim5+vim6": 67.164,
+  "vim1+vim2+vim5+vim7": 68.384,
+  "vim1+vim2+vim6+vim7": 68.582,
+  "vim1+vim3+vim4+vim5": 66.518,
+  "vim1+vim3+vim4+vim6": 67.348,
+  "vim1+vim3+vim4+vim7": 68.582,
+  "vim1+vim3+vim5+vim6": 67.506,
+  "vim1+vim3+vim5+vim7": 68.61,
+  "vim1+vim3+vim6+vim7": 68.78999999999999,
+  "vim1+vim4+vim5+vim6": 67.80199999999999,
+  "vim1+vim4+vim5+vim7": 68.782,
+  "vim1+vim4+vim6+vim7": 68.848,
+  "vim1+vim5+vim6+vim7": 68.872,
+  "vim2+vim3+vim4+vim5": 66.64999999999999,
+  "vim2+vim3+vim4+vim6": 67.44200000000001,
+  "vim2+vim3+vim4+vim7": 68.60000000000001,
+  "vim2+vim3+vim5+vim6": 67.54400000000001,
+  "vim2+vim3+vim5+vim7": 68.642,
+  "vim2+vim3+vim6+vim7": 68.84400000000001,
+  "vim2+vim4+vim5+vim6": 67.874,
+  "vim2+vim4+vim5+vim7": 68.80199999999999,
+  "vim2+vim4+vim6+vim7": 69.03399999999999,
+  "vim2+vim5+vim6+vim7": 69.012,
+  "vim3+vim4+vim5+vim6": 67.938,
+  "vim3+vim4+vim5+vim7": 68.958,
+  "vim3+vim4+vim6+vim7": 69.218,
+  "vim3+vim5+vim6+vim7": 69.004,
+  "vim4+vim5+vim6+vim7": 69.182,
+  "vim1+vim2+vim3+vim4+vim5": 66.544,
+  "vim1+vim2+vim3+vim4+vim6": 67.394,
+  "vim1+vim2+vim3+vim4+vim7": 68.518,
+  "vim1+vim2+vim3+vim5+vim6": 67.61200000000001,
+  "vim1+vim2+vim3+vim5+vim7": 68.67999999999999,
+  "vim1+vim2+vim3+vim6+vim7": 68.892,
+  "vim1+vim2+vim4+vim5+vim6": 67.932,
+  "vim1+vim2+vim4+vim5+vim7": 68.848,
+  "vim1+vim2+vim4+vim6+vim7": 69.126,
+  "vim1+vim2+vim5+vim6+vim7": 68.996,
+  "vim1+vim3+vim4+vim5+vim6": 68.05,
+  "vim1+vim3+vim4+vim5+vim7": 68.992,
+  "vim1+vim3+vim4+vim6+vim7": 69.28800000000001,
+  "vim1+vim3+vim5+vim6+vim7": 69.1,
+  "vim1+vim4+vim5+vim6+vim7": 69.304,
+  "vim2+vim3+vim4+vim5+vim6": 68.154,
+  "vim2+vim3+vim4+vim5+vim7": 69.07799999999999,
+  "vim2+vim3+vim4+vim6+vim7": 69.336,
+  "vim2+vim3+vim5+vim6+vim7": 69.214,
+  "vim2+vim4+vim5+vim6+vim7": 69.294,
+  "vim3+vim4+vim5+vim6+vim7": 69.418,
+  "vim1+vim2+vim3+vim4+vim5+vim6": 68.142,
+  "vim1+vim2+vim3+vim4+vim5+vim7": 69.08999999999999,
+  "vim1+vim2+vim3+vim4+vim6+vim7": 69.346,
+  "vim1+vim2+vim3+vim5+vim6+vim7": 69.24,
+  "vim1+vim2+vim4+vim5+vim6+vim7": 69.36,
+  "vim1+vim3+vim4+vim5+vim6+vim7": 69.474,
+  "vim2+vim3+vim4+vim5+vim6+vim7": 69.486,
+  "vim1+vim2+vim3+vim4+vim5+vim6+vim7": 69.516
+ },
+ "leave_one_out": {
+  "vim1": 69.486,
+  "vim2": 69.474,
+  "vim3": 69.36,
+  "vim4": 69.24,
+  "vim5": 69.346,
+  "vim6": 69.08999999999999,
+  "vim7": 68.142
+ },
+ "alive": {
+  "1": {
+   "mean": 60.348000000000006,
+   "worst": 50.88,
+   "best": 66.018
+  },
+  "2": {
+   "mean": 64.95257142857143,
+   "worst": 57.752,
+   "best": 67.938
+  },
+  "3": {
+   "mean": 66.89982857142857,
+   "worst": 61.73800000000001,
+   "best": 68.796
+  },
+  "4": {
+   "mean": 67.98051428571426,
+   "worst": 64.586,
+   "best": 69.218
+  },
+  "5": {
+   "mean": 68.65571428571428,
+   "worst": 66.544,
+   "best": 69.418
+  },
+  "6": {
+   "mean": 69.16257142857143,
+   "worst": 68.142,
+   "best": 69.486
+  },
+  "7": {
+   "mean": 69.516,
+   "worst": 69.516,
+   "best": 69.516
+  }
+ }
+}

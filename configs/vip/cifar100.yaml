@@ -1,0 +1,18 @@
+paper: vip
+dataset: cifar100
+input_size: 224           # not stated; chosen because the teacher then nearly matches the paper
+slices: [3]
+diversity_slice: 3        # V3, as in Figures 2 to 5
+strategies: [filter, crop, imbalance]
+kd_ablation: false
+kd_alpha: 0.1             # not stated; defaults of the Keras distillation example
+kd_temperature: 10.0
+imbalance_keep: 0.7
+teacher_frozen_epochs: 2
+teacher_finetune_epochs: 10
+teacher_lr: 3.0e-5        # not stated; chosen together with input_size
+frozen_epochs: 10
+frozen_lr: 1.0e-2
+finetune_epochs: 10
+finetune_lr: 1.0e-3
+batch: 128

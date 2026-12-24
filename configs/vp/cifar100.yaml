@@ -1,0 +1,19 @@
+paper: vp
+dataset: cifar100
+variants: [v1, v2, v3, v4, v5]
+k: 2          # classes each variant sends
+alpha: 2.0    # exponent of the width term in Eq. (1)
+mixup: 0.2
+rotation: 0.01  # fraction of a full turn
+dropout: 0.1
+# 30 epochs with a frozen backbone, then 105 epochs of fine-tuning (Section IV-B). The split into
+# phases, learning rates and loss weights come from the original 2023 configuration files.
+phases:
+  - {epochs: 4,  lr: 1.0e-4, batch: 128, freeze_backbone: true, variant_loss: 5.0, ensemble_loss: 1.0}
+  - {epochs: 26, lr: 8.0e-5, batch: 128, freeze_backbone: true, variant_loss: 5.0, ensemble_loss: 1.0}
+  - {epochs: 3,  lr: 1.0e-6, batch: 64, variant_loss: 5.0, ensemble_loss: 1.0}
+  - {epochs: 3,  lr: 1.0e-5, batch: 64, variant_loss: 5.0, ensemble_loss: 1.0}
+  - {epochs: 34, lr: 1.0e-4, batch: 64, variant_loss: 5.0, ensemble_loss: 1.0}
+  - {epochs: 30, lr: 1.0e-4, batch: 64, variant_loss: 1.0, ensemble_loss: 1.43, decay_on_plateau: true}
+  - {epochs: 15, lr: 6.0e-5, batch: 64, variant_loss: 2.0, ensemble_loss: 1.0, decay_on_plateau: true}
+  - {epochs: 20, lr: 1.0e-5, batch: 64, variant_loss: 2.2, ensemble_loss: 1.0, decay_on_plateau: true}

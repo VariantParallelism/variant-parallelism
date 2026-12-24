@@ -1,0 +1,16 @@
+# Copy to /etc/systemd/system/, adjust User and paths, then: systemctl enable --now vp-worker
+[Unit]
+Description=Variant Parallelism worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=pi
+# Put VP_TOKEN=... in this file and make it readable by root only.
+EnvironmentFile=-/etc/vp-worker.env
+ExecStart=/home/pi/vp/bin/vp worker --threads 4
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

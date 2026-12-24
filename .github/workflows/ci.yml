@@ -1,0 +1,24 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  runtime:  # what an edge device installs: no TensorFlow
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: pip install -e ".[worker,dev]"
+      - run: ruff check .
+      - run: pytest
+  full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[worker,train,dev]"
+      - run: pytest
