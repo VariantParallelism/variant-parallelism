@@ -1,4 +1,4 @@
-"""VIP (GLOBECOM 2025): ResNet50 slices, knowledge distillation and diversity strategies.
+"""VIP (GLOBECOM Workshops 2025): ResNet50 slices, knowledge distillation and diversity strategies.
 
 The original code of that paper was not available, so this follows the text of the paper.
 Everything the paper leaves open is listed in docs/reproduction.md.

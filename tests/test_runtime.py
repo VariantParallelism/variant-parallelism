@@ -63,6 +63,8 @@ def test_weighted_vote(workers):
         assert len(m.wait_ready(timeout=5)) == 3
         p = m.infer(IMAGE, 1000)
         assert p.label == 3 and len(p.answered) == 3
+        assert [int(v.argmax()) for v in p.votes.values()] == [3, 3, 7]
+        assert p.votes.keys() == p.worker_ms.keys()
 
 
 def test_survives_n_minus_1_failures_and_recovers(workers):

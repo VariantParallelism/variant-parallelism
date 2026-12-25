@@ -42,6 +42,7 @@ class Prediction:
     answered: list[str]
     latency_ms: float
     worker_ms: dict[str, float]
+    votes: dict[str, np.ndarray] = field(default_factory=dict)  # per node: its top-k, else 0
 
     @property
     def label(self) -> int:
@@ -206,6 +207,7 @@ class Master:
                 answered=[self.links[s].dep.variant for s in slots],
                 latency_ms=(time.perf_counter() - t0) * 1000,
                 worker_ms={self.links[s].key: results[s][1] for s in slots},
+                votes={self.links[s].key: results[s][0] for s in slots},
             )
 
 

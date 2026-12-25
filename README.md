@@ -1,3 +1,11 @@
+<p align="center">
+  <a href="https://variantparallelism.github.io"><img src="https://img.shields.io/badge/Project%20page-variantparallelism.github.io-00776a" alt="Project page"></a>
+  <a href="https://doi.org/10.1109/JIOT.2023.3285877"><img src="https://img.shields.io/badge/VP-IEEE%20IoT--J%202024-00776a" alt="VP paper"></a>
+  <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858"><img src="https://img.shields.io/badge/VIP-GLOBECOM%20Workshops%202025-00776a" alt="VIP paper"></a>
+  <a href="https://github.com/VariantParallelism/demo"><img src="https://img.shields.io/badge/Live%20demo-VariantParallelism%2Fdemo-00776a" alt="Live demo"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Apache--2.0-00776a" alt="Licence"></a>
+</p>
+
 # Variant Parallelism
 
 Distributed inference for small devices that keeps working when devices fail.
@@ -13,7 +21,8 @@ This repository contains the code for two papers and a runtime for real devices:
   Distributed Inference on IoT Devices*, IEEE Internet of Things Journal 11(1), 2024.
   [doi:10.1109/JIOT.2023.3285877](https://doi.org/10.1109/JIOT.2023.3285877)
 * **VIP**: N. Asadi, S. Dutta, W. Kellerer, *Variant Generation and Diversity Strategies for Enhanced
-  Variant Parallelism in Edge AI*, IEEE GLOBECOM 2025.
+  Variant Parallelism in Edge AI*, IEEE GLOBECOM Workshops 2025.
+  [doi:10.1109/GCWkshps68340.2025.11590858](https://doi.org/10.1109/GCWkshps68340.2025.11590858)
 
 It is a rewrite for current TensorFlow and Keras 3, not the code the papers were produced with.
 [docs/reproduction.md](docs/reproduction.md) lists every difference, and errors found in the papers.
@@ -42,6 +51,8 @@ The last line starts one worker process per variant on this machine. To use Rasp
 other computers instead, run `vp worker` on each and follow [docs/devices.md](docs/devices.md).
 
 ## Reproduce the papers
+
+[ARTIFACT.md](ARTIFACT.md) lists requirements, steps, and which output belongs to which figure or table.
 
 One command per paper downloads the datasets, trains and evaluates all models, measures latency and
 draws every figure and table that contains measurements:
@@ -124,8 +135,8 @@ paper 13.2 to 2.5 times.
 The dashed lines explain the high top-m accuracy at k = 1 in the paper: it counts classes tied at zero as
 hits.
 
-The multi-device runtime has been tested with separate processes on one server, not yet on separate
-devices.
+The multi-device runtime has been tested with separate processes on one server and with containers on one
+laptop, not yet on separate devices.
 
 ## Layout
 
@@ -146,3 +157,24 @@ reproduce.sh                   one command per paper
 
 Offline evaluation and the master share `aggregate.py`, so reported accuracy is what a cluster delivers.
 Run the tests with `pytest`.
+
+## Licence and citation
+
+Code and trained models are released under the [Apache License 2.0](LICENSE). The datasets have their own terms.
+
+```bibtex
+@article{asadi2024variant,
+  author  = {Asadi, Navidreza and Goudarzi, Maziar},
+  title   = {Variant Parallelism: Lightweight Deep Convolutional Models for Distributed Inference on {IoT} Devices},
+  journal = {IEEE Internet of Things Journal},
+  volume  = {11}, number = {1}, pages = {345--352}, year = {2024},
+  doi     = {10.1109/JIOT.2023.3285877}
+}
+@inproceedings{asadi2025vip,
+  author    = {Asadi, Navidreza and Dutta, Sagnik and Kellerer, Wolfgang},
+  title     = {Variant Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge {AI}},
+  booktitle = {2025 IEEE Globecom Workshops (GC Wkshps)},
+  pages     = {2277--2283}, year = {2025},
+  doi       = {10.1109/GCWkshps68340.2025.11590858}
+}
+```

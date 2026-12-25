@@ -55,7 +55,7 @@ March 2023 run, imported with `variant_parallelism.legacy` and evaluated with
 `legacy_view: true` (the flips and rotations those models had built in). It is close to, but not
 the same run as, the one in the paper.
 
-## VIP (GLOBECOM 2025)
+## VIP (GLOBECOM Workshops 2025)
 
 The original code was not available. This is a new implementation of the text of the paper.
 

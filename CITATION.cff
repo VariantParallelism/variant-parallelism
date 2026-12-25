@@ -2,6 +2,10 @@ cff-version: 1.2.0
 message: If you use this software, please cite the papers.
 title: Variant Parallelism
 type: software
+license: Apache-2.0
+version: 0.1.0
+repository-code: https://github.com/VariantParallelism/variant-parallelism
+url: https://variantparallelism.github.io
 authors:
   - {family-names: Asadi, given-names: Navidreza}
 preferred-citation:
@@ -24,5 +28,8 @@ references:
       - {family-names: Asadi, given-names: Navidreza}
       - {family-names: Dutta, given-names: Sagnik}
       - {family-names: Kellerer, given-names: Wolfgang}
-    collection-title: IEEE GLOBECOM 2025
+    collection-title: 2025 IEEE Globecom Workshops (GC Wkshps)
+    start: 2277
+    end: 2283
     year: 2025
+    doi: 10.1109/GCWkshps68340.2025.11590858
