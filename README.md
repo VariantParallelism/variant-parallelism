@@ -96,10 +96,10 @@ Top-1 accuracy in percent, one training run per dataset. Full reports are in [re
 | MNIST | 5 | 99.5 (not reported) | 99.5 (99.4) |
 | Fashion-MNIST | 5 | 95.7 (not reported) | 95.6 (94.4) |
 | SVHN | 5 | 96.9 (not reported) | 96.6 (95.5) |
-| ImageNet, weights of March 2023 | 7 | 69.5 (69.0) | 71.3* (67.5) |
+| ImageNet, weights of March 2023 | 7 | 69.5 (69.0) | 71.3 (67.5) |
 
-\* Published by [Keras](https://keras.io/api/applications/) for its own MobileNetV2 weights. We neither trained nor
-evaluated this model, so its preprocessing can differ from ours.
+The ImageNet baseline of 71.3 is the value that [Keras](https://keras.io/api/applications/) publishes for its own
+MobileNetV2 weights. We neither trained nor evaluated this model, so its preprocessing can differ from ours.
 
 The combined accuracy matches or exceeds the paper. The baselines we trained are also stronger, so on CIFAR-10
 the variants do not beat the baseline here, although they do in the paper.
