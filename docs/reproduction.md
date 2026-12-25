@@ -43,12 +43,15 @@ The learning-rate decay watches *training* accuracy, so the test set is not used
 
 ### Stronger baseline
 
-Our MobileNetV2 baselines score 1.1 to 2.4 points above Table V on every dataset except MNIST (+0.1).
+The MobileNetV2 baselines we trained score 1.1 to 2.4 points above Table V on every dataset except MNIST (+0.1).
 On CIFAR-10 this reverses a conclusion: the paper has the combined variants ahead of the baseline
 (95.7 against 95.2), here the baseline is ahead (96.7 against 95.8). On CIFAR-100 its lead grows from
 0.6 to 2.4 points. We have not established why. Baseline and variants use the same schedule here.
 
 ### ImageNet
+
+We did not run a baseline. The README quotes the 71.3 % that
+[Keras](https://keras.io/api/applications/) publishes for its MobileNetV2 weights; the paper has 67.5 %.
 
 Training needs about 1.28 M images × 75 epochs, so the reported numbers use the weights of the
 March 2023 run, imported with `variant_parallelism.legacy` and evaluated with
