@@ -17,10 +17,10 @@ it more accurate.
 
 This repository contains the code for two papers and a runtime for real devices:
 
-* **VP**: N. Asadi, M. Goudarzi, *Variant Parallelism: Lightweight Deep Convolutional Models for
+* **VP**: Navidreza Asadi, Maziar Goudarzi, *Variant Parallelism: Lightweight Deep Convolutional Models for
   Distributed Inference on IoT Devices*, IEEE Internet of Things Journal 11(1), 2024.
   [doi:10.1109/JIOT.2023.3285877](https://doi.org/10.1109/JIOT.2023.3285877)
-* **VIP**: N. Asadi, S. Dutta, W. Kellerer, *Variant Generation and Diversity Strategies for Enhanced
+* **VIP**: Navidreza Asadi, Sagnik Dutta, Wolfgang Kellerer, *Variant Generation and Diversity Strategies for Enhanced
   Variant Parallelism in Edge AI*, IEEE GLOBECOM Workshops 2025.
   [doi:10.1109/GCWkshps68340.2025.11590858](https://doi.org/10.1109/GCWkshps68340.2025.11590858)
 
