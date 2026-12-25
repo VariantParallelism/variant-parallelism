@@ -14,7 +14,7 @@ COPY results results
 COPY tests tests
 RUN pip install --no-deps -e . \
     && python -c "import tensorflow, variant_parallelism.figures" \
-    && mkdir -p /data /runs && chmod 777 /data /runs
+    && mkdir -p /data /runs /tmp/mpl && chmod -R a+rwX /data /runs /tmp/mpl
 VOLUME ["/data", "/runs"]
 ENTRYPOINT ["./reproduce.sh"]
 CMD ["--help"]
