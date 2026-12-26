@@ -5,7 +5,7 @@
   <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858"><img src="https://img.shields.io/badge/VIP-Globecom%202025-00776a" alt="VIP paper"></a>
   <br>
   <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/Artifact-available-1C39BB" alt="Artifact available"></a>
-  <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/Artifact-functional%2C%20tested%20by%20us-00A693" alt="Artifact functional, tested by us"></a>
+  <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/Artifact-functional-CC3333" alt="Artifact functional"></a>
   <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/VP%20results-reproduced%20by%20us-CA910D" alt="VP results reproduced by us"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Apache--2.0-00776a" alt="Licence"></a>
 </p>
