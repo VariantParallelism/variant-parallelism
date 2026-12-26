@@ -1,180 +1,88 @@
 <p align="center">
   <a href="https://variantparallelism.github.io"><img src="https://img.shields.io/badge/Project%20page-variantparallelism.github.io-00776a" alt="Project page"></a>
+  <a href="https://github.com/VariantParallelism/demo"><img src="https://img.shields.io/badge/Live%20demo-VariantParallelism%2Fdemo-00776a" alt="Live demo"></a>
   <a href="https://doi.org/10.1109/JIOT.2023.3285877"><img src="https://img.shields.io/badge/VP-IEEE%20Internet%20of%20Things%20Journal%202024-00776a" alt="VP paper"></a>
   <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858"><img src="https://img.shields.io/badge/VIP-Globecom%202025-00776a" alt="VIP paper"></a>
-  <a href="https://github.com/VariantParallelism/demo"><img src="https://img.shields.io/badge/Live%20demo-VariantParallelism%2Fdemo-00776a" alt="Live demo"></a>
+  <br>
+  <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/Artifact-available-1C39BB" alt="Artifact available"></a>
+  <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/Artifact-functional%2C%20tested%20by%20us-00A693" alt="Artifact functional, tested by us"></a>
+  <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/VP%20results-reproduced%20by%20us-CA910D" alt="VP results reproduced by us"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Apache--2.0-00776a" alt="Licence"></a>
 </p>
 
 # Variant Parallelism
 
-Fast distributed neural network inference for edge and IoT devices that keeps answering when devices fail.
+> **Variant Parallelism: Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices**<br>
+> Navidreza Asadi, Maziar Goudarzi<br>
+> IEEE Internet of Things Journal 2024 | [Paper](https://doi.org/10.1109/JIOT.2023.3285877) | [arXiv](https://arxiv.org/abs/2210.08376) | [Project page](https://variantparallelism.github.io)
 
-Instead of cutting one network into pieces, every device runs a complete, lightweight *variant* of a base
-model. Every device gets the input and sends back its top k classes in only a few bytes, and a requester
-combines whatever arrives before a deadline. The combined accuracy is comparable to the base model, while a
-single variant runs up to 13 times faster. One answer is enough for a prediction, and more answers make it more
-accurate.
+> **Variant Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI**<br>
+> Navidreza Asadi, Sagnik Dutta, Wolfgang Kellerer<br>
+> IEEE Globecom Workshops 2025 | [Paper](https://doi.org/10.1109/GCWkshps68340.2025.11590858) | [Project page](https://variantparallelism.github.io)
 
-This repository contains the code for two papers and a runtime for real devices:
+Fast distributed inference that keeps answering when devices fail. Each device runs a complete, lightweight variant of
+a neural network, and a requester combines the answers that arrive in time.
 
-* **VP**: Navidreza Asadi, Maziar Goudarzi, *Variant Parallelism: Lightweight Deep Convolutional Models for
-  Distributed Inference on IoT Devices*, IEEE Internet of Things Journal 11(1), 2024.
-  [doi:10.1109/JIOT.2023.3285877](https://doi.org/10.1109/JIOT.2023.3285877)
-* **VIP**: Navidreza Asadi, Sagnik Dutta, Wolfgang Kellerer, *Variant Generation and Diversity Strategies for Enhanced
-  Variant Parallelism in Edge AI*, IEEE Globecom Workshops 2025.
-  [doi:10.1109/GCWkshps68340.2025.11590858](https://doi.org/10.1109/GCWkshps68340.2025.11590858)
+<details><summary>Abstract, VP</summary>
 
-It is a rewrite for current TensorFlow and Keras 3, not the code the papers were produced with.
-[docs/reproduction.md](docs/reproduction.md) lists every difference, and errors found in the papers.
+Two major techniques are commonly used to meet real-time inference limitations when distributing models across resource-constrained IoT devices: 1) model parallelism (MP) and 2) class parallelism (CP). In MP, transmitting bulky intermediate data (orders of magnitude larger than input) between devices imposes huge communication overhead. Although CP solves this problem, it has limitations on the number of submodels. In addition, both solutions are fault intolerant, an issue when deployed on edge devices. We propose variant parallelism (VP), an ensemble-based deep learning distribution method where different variants of a main model are generated and can be deployed on separate machines. We design a family of lighter models around the original model, and train them simultaneously to improve accuracy over single models. Our experimental results on six common mid-sized object recognition data sets demonstrate that our models can have 5.8× – 7.1× fewer parameters, 4.3× – 31× fewer multiply accumulations (MACs), and 2.5× – 13.2× less response time on atomic inputs compared to MobileNetV2 while achieving comparable or higher accuracy. Our technique easily generates several variants of the base architecture. Each variant returns only 2k outputs (1 ≤ k ≤ #classes/2), representing Top-k classes, instead of tons of floating point values required in MP. Since each variant provides a full-class prediction, our approach maintains higher availability compared with MP and CP in presence of failure.
 
-## Minimum requirements
+</details>
+<details><summary>Abstract, VIP</summary>
 
-| | hardware | software |
-|---|---|---|
-| run a variant on a device | 64-bit CPU, 100 MB of free memory | Linux or macOS, Python 3.10 or Docker |
-| redraw the figures from our results | any computer | Python 3.12 or Docker |
-| train and reproduce | x86_64, one NVIDIA GPU with 9 GB, 12 GB of RAM, up to 25 GB of disk space per dataset | Linux, Python 3.12 or Docker, a driver for CUDA 12 |
+Serving deep learning models on IoT edge devices faces considerable challenges because of their restricted computational capabilities. Variant Parallelism (VP) mitigates this by distributing lightweight model variants, but has two main limitations: (i) variant generation typically lacks a systematic approach to ensure diversity, and (ii) ensembles composed of identical-sized variants underperform compared to heterogeneous ensembles. To address these issues, we propose Variant-Improved Parallelism (VIP), which advances VP through two main innovations. First, VIP introduces a structured variant generation pipeline that leverages knowledge distillation and targeted model slicing to efficiently produce diverse variants. Second, it employs diversity-inducing methods, such as data augmentation and class-imbalanced training, to enable effective homogeneous ensembles, expanding VP’s utility in environments with similar device capabilities. Experiments on ResNet50 with CIFAR10, CIFAR100, and ImageNet-1K demonstrate that VIP achieves consistent accuracy gains of up to 10%, while preserving VP’s advantages in fault tolerance and communication efficiency, supporting scalable and adaptive edge AI deployments.
 
-These values are for one training job at a time. We trained on a larger machine, see [ARTIFACT.md](ARTIFACT.md).
+</details>
 
-## Install
+## Reproduce
 
 ```bash
 git clone https://github.com/VariantParallelism/variant-parallelism && cd variant-parallelism
-python3 -m venv .venv && . .venv/bin/activate
-pip install -e ".[train,gpu,worker,dev]"   # training machine; leave out `gpu` without an NVIDIA GPU
-pip install -e ".[worker]"                 # edge device: NumPy and LiteRT only
+./reproduce.sh vp --quick     # check the setup, minutes
+./reproduce.sh vp             # VP, about 12 hours on two GPUs
+./reproduce.sh vip            # VIP, about 6 hours
 ```
 
-## Quick start
+This needs Linux on x86_64, Python 3.12, and an NVIDIA GPU with 9 GB. More in [ARTIFACT.md](ARTIFACT.md).
+
+## Train and run your own
 
 ```bash
-export VP_DATA=~/data                      # datasets are downloaded here
-vp train configs/vp/cifar10.yaml           # five variants, trained together
-vp evaluate runs/vp-cifar10                # writes report.md and report.json
-vp export runs/vp-cifar10                  # TFLite models and manifest.json
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[train,gpu,worker]"       # without an NVIDIA GPU, leave out `gpu`
+export VP_DATA=~/data
+vp train configs/vp/cifar10.yaml
+vp evaluate runs/vp-cifar10
+vp export runs/vp-cifar10                  # TFLite models
 vp samples cifar10 --out samples.npz
 scripts/local_cluster.sh runs/vp-cifar10/tflite-dynamic/manifest.json samples.npz
 ```
 
-The last line starts one worker process per variant on this machine. To use Raspberry Pis, Jetsons or
-other computers instead, run `vp worker` on each and follow [docs/devices.md](docs/devices.md).
-
-## Reproduce the papers
-
-[ARTIFACT.md](ARTIFACT.md) lists requirements, steps, and which output belongs to which figure or table.
-
-One command per paper downloads the datasets, trains and evaluates all models, measures latency and
-draws every figure and table that contains measurements:
-
-```bash
-./reproduce.sh vp       # Variant Parallelism: Fig. 5-7, Tables II, V, VI
-./reproduce.sh vip      # VIP: Fig. 1-5, Table I
-```
-
-or in a container, with nothing else installed:
-
-```bash
-docker run --rm --gpus all --shm-size 8g --user "$(id -u):$(id -g)" \
-  -v "$PWD/vp-data:/data" -v "$PWD/vp-runs:/runs" ghcr.io/variantparallelism/artifact vp
-```
-
-Figures appear in `runs/figures/`. An interrupted run continues when started again.
-
-| | VP | VIP |
-|---|---|---|
-| check that everything runs | `./reproduce.sh vp --quick`, minutes | `./reproduce.sh vip --quick`, minutes |
-| full run on a machine with two GPUs (46 GB each) | about 12 hours | about 6 hours |
-| redraw from our results, no GPU | `vp figures vp --runs results` | `vp figures vip --runs results` |
-
-A smaller GPU works but takes longer; the number of parallel jobs adapts to its memory. ImageNet must be
-requested separately, and without it the ImageNet panels stay empty: see
-[docs/datasets.md](docs/datasets.md). Containers: [docs/docker.md](docs/docker.md).
+The last line runs every variant as a process on your machine. For real devices, see [docs/devices.md](docs/devices.md).
 
 ## Results
 
-Top-1 accuracy in percent, one training run per dataset. Full reports are in [results/](results/), figures in
-[figures/](figures/).
+Top-1 accuracy in percent, with the value of the paper in brackets.
 
-**VP**, all variants combined, each sending its top k = 2 classes (paper values in brackets):
-
-| dataset | variants | combined | MobileNetV2 baseline |
+| VP | variants | combined | MobileNetV2 |
 |---|---|---|---|
 | CIFAR-10 | 5 | 95.8 (95.7) | 96.7 (95.2) |
 | CIFAR-100 | 5 | 80.2 (79.9) | 82.6 (80.5) |
 | Food-101 | 7 | 79.8 (77.6) | 82.1 (79.7) |
-| MNIST | 5 | 99.5 (not reported) | 99.5 (99.4) |
-| Fashion-MNIST | 5 | 95.7 (not reported) | 95.6 (94.4) |
-| SVHN | 5 | 96.9 (not reported) | 96.6 (95.5) |
-| ImageNet, weights of March 2023 | 7 | 69.5 (69.0) | 71.3 (67.5) |
+| MNIST | 5 | 99.5 | 99.5 (99.4) |
+| Fashion-MNIST | 5 | 95.7 | 95.6 (94.4) |
+| SVHN | 5 | 96.9 | 96.6 (95.5) |
+| ImageNet | 7 | 69.5 (69.0) | 71.3 by [Keras](https://keras.io/api/applications/) (67.5) |
 
-The ImageNet baseline of 71.3 is the value that [Keras](https://keras.io/api/applications/) publishes for its own
-MobileNetV2 weights. We neither trained nor evaluated this model, so its preprocessing can differ from ours.
-
-The combined accuracy matches or exceeds the paper. The baselines we trained are also stronger, so on CIFAR-10
-the variants do not beat the baseline here, although they do in the paper.
-
-**VIP**, ensembles of students cut from ResNet50 at V3:
-
-| dataset | teacher | filter | crop | class imbalance |
+| VIP | teacher | filter | crop | class imbalance |
 |---|---|---|---|---|
 | CIFAR-10 | 96.1 (95.4) | 92.9 (90.8) | 92.0 (90.9) | 92.8 (90.0) |
 | CIFAR-100 | 82.9 (83.6) | 75.1 (80.6) | 73.5 (81.6) | 74.5 (81.6) |
 
-**VIP on CIFAR-100 is not reproduced**: the ensembles are 5 to 8 points below the paper. See
-[docs/reproduction.md](docs/reproduction.md#open-gap-cifar-100-students).
-On CIFAR-10 the ensembles exceed it, and distillation helps at every slice size, as in Fig. 1.
+On one CPU core, V1 to V6 are 12.8 to 2.4 times faster than MobileNetV2 (paper: 13.2 to 2.5). This code is a rewrite,
+and [docs/reproduction.md](docs/reproduction.md) explains where it differs from the papers.
 
-**Exported models** (LiteRT). Latency is for Food-101 on one CPU core of a server, not on an edge
-device; combined accuracy is for k = 2 on the full test sets:
-
-| | float32 | dynamic (default) | int8 |
-|---|---|---|---|
-| CIFAR-10, combined | 95.8 | 95.8 | 95.7 |
-| CIFAR-100, combined | 80.2 | 80.1 | 79.0 |
-| Food-101, combined | 79.5 | 79.5 | 79.4 |
-| size of v1 to v7 | 1.3–1.6 MB | 0.5–0.6 MB | 0.5–0.6 MB |
-| latency of v1 to v7 | 0.5–3.8 ms | 0.7–7.2 ms | 0.4–3.3 ms |
-| latency of MobileNetV2 | 6.0 ms | 16.6 ms | 3.9 ms |
-
-Accuracy of every single model is in `results/quantization.json`
-(`scripts/quantization_accuracy.py`).
-
-Latency relative to MobileNetV2 matches Table VI: V1 to V6 are 12.8 to 2.4 times faster (float32), in the
-paper 13.2 to 2.5 times.
-
-![Accuracy for different k, reproduced and published](figures/vp/fig5.png)
-
-The dashed lines explain the high top-m accuracy at k = 1 in the paper: it counts classes tied at zero as
-hits.
-
-The multi-device runtime has been tested with separate processes and with containers on a single machine, not
-yet on separate devices.
-
-## Layout
-
-```
-src/variant_parallelism/
-  variants.py, aggregate.py    variant definitions; compression, scaling, aggregation (NumPy)
-  models.py, train.py          VP networks and joint training
-  vip.py                       VIP: slicing, distillation, diversity strategies
-  predict.py, report.py        cached predictions; tables of both papers
-  export.py                    TFLite export, checked against Keras
-  legacy.py                    imports the original 2021-2023 checkpoints
-  runtime/                     wire protocol, worker, requester
-  figures.py                   figures and tables
-configs/                       one YAML file per experiment
-docker/                        images and a containerised cluster
-reproduce.sh                   one command per paper
-```
-
-Offline evaluation and the requester share `aggregate.py`, so reported accuracy is what a cluster delivers.
-Run the tests with `pytest`.
-
-## Licence and citation
-
-Code and trained models are released under the [Apache License 2.0](LICENSE). The datasets have their own terms.
+## Citation
 
 ```bibtex
 @article{asadi2024variant,
@@ -192,3 +100,5 @@ Code and trained models are released under the [Apache License 2.0](LICENSE). Th
   doi       = {10.1109/GCWkshps68340.2025.11590858}
 }
 ```
+
+Code and trained models: [Apache License 2.0](LICENSE).
