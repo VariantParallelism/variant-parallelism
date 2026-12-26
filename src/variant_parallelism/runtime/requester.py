@@ -185,7 +185,9 @@ class Requester:
                 self._req += 1
                 req = self._req
                 self._results = {}
-            targets = [link for link in self.links if link.ready.is_set()]
+            # The largest variant needs the most time, so its device gets the image first.
+            targets = sorted((link for link in self.links if link.ready.is_set()),
+                             key=lambda link: -link.dep.weight)
             senders = [threading.Thread(target=link.send, args=(Msg.INFER, {"id": req}, body),
                                         daemon=True) for link in targets]
             for t in senders:  # in parallel, so that one congested link cannot delay the rest
