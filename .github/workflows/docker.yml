@@ -32,7 +32,7 @@ jobs:
         with:
           images: ghcr.io/variantparallelism/${{ matrix.name }}
           tags: |
-            type=semver,pattern={{version}}
+            type=match,pattern=v(.*),group=1
             type=raw,value=latest
       - uses: docker/build-push-action@v6
         with:

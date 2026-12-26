@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 VP = ["food101", "svhn", "cifar100", "cifar10", "fashion_mnist", "mnist"]  # longest first
 VIP = ["cifar10", "cifar100"]
 WEIGHTS_URL = ("https://github.com/VariantParallelism/variant-parallelism/releases/download/"
-               "v0.1.0/vp-imagenet-2023.tar.gz")
+               "v1.0/vp-imagenet-2023.tar.gz")
 QUICK = {"vp": ["--limit-steps", "2"],
          "vip": ["--limit-steps", "2", "--set", "input_size=64", "--set", "frozen_epochs=1",
                  "--set", "finetune_epochs=1", "--set", "teacher_frozen_epochs=1",
