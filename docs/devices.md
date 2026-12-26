@@ -5,7 +5,7 @@ sends each one its variant, so nothing has to be copied by hand.
 
 ## 1. On every worker
 
-Any Linux or macOS machine with Python 3.10 or newer (Raspberry Pi OS 64-bit, Jetson, laptop):
+Any Linux or macOS machine with Python 3.10 or newer (Raspberry Pi OS 64-bit, Jetson, a normal computer):
 
 ```bash
 python3 -m venv ~/vp && . ~/vp/bin/activate
