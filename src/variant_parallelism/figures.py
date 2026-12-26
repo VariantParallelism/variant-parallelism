@@ -1,8 +1,8 @@
 """Draw the papers' figures and tables from `report.json` files. Needs only matplotlib.
 
 VP: Fig. 5, 6, 7 and Tables II, V, VI. VIP: Fig. 1 to 5 and Table I. The remaining figures of the
-papers are drawings without measurements. Our values are filled, the paper's hollow.
-A panel whose experiment was not run says so.
+papers are drawings without measurements. Our values are filled, the paper's hollow. A panel whose
+experiment was not run says so, and VIP Fig. 4 is only drawn after a run on ImageNet.
 """
 
 from __future__ import annotations
@@ -17,17 +17,17 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from .report import PAPER_FIG_5, PAPER_FIG_5_TOPM, PAPER_MACS, PAPER_TABLE_V, PAPER_VIP  # noqa: E402
 
-BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
-INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
+PURPLE, BLUE, ORANGE = "#32127A", "#0067A5", "#D99058"
+PALE, INK, MUTED, GRID = "#91A3B0", "#191919", "#4A4A4A", "#E4E4E4"
 TITLES = {"cifar10": "CIFAR-10", "cifar100": "CIFAR-100", "food101": "Food-101",
           "imagenet": "ImageNet", "mnist": "MNIST", "fashion_mnist": "Fashion-MNIST",
           "svhn": "SVHN"}
 FOUR = ("cifar10", "cifar100", "food101", "imagenet")
-STYLE = {"font.size": 8, "axes.titlesize": 9, "axes.edgecolor": MUTED, "axes.linewidth": 0.6,
-         "axes.labelcolor": INK, "text.color": INK, "xtick.color": MUTED, "ytick.color": MUTED,
+STYLE = {"font.size": 9, "axes.titlesize": 10, "axes.edgecolor": INK, "axes.linewidth": 1,
+         "axes.labelcolor": INK, "text.color": INK, "xtick.color": INK, "ytick.color": INK,
          "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
          "axes.axisbelow": True, "grid.color": GRID, "grid.linewidth": 0.6, "legend.frameon": False,
-         "lines.linewidth": 1.6, "lines.markersize": 5, "pdf.fonttype": 42, "savefig.dpi": 200}
+         "lines.linewidth": 1.5, "lines.markersize": 5, "pdf.fonttype": 42, "savefig.dpi": 200}
 
 
 def _load(runs: Path, paper: str) -> dict[str, dict]:
@@ -52,17 +52,33 @@ def _save(fig, out: Path, name: str, note: str):
     if note:
         fig.text(0.5, 0.5, note, ha="center", va="center", fontsize=26, color=MUTED, alpha=0.35,
                  rotation=20)
+    for ax in fig.axes:
+        if ax.spines["left"].get_visible():                       # arrowheads on both axes
+            for x, y, head in ((1, 0, ">"), (0, 1, "^")):
+                ax.plot(x, y, head, color=INK, ms=4, transform=ax.transAxes, clip_on=False)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"{name}.{ext}", bbox_inches="tight")
     plt.close(fig)
 
 
-def _paper_marks(ax, x, y, label="paper"):
-    ax.plot(x, y, "o", mfc="white", mec=INK, mew=1.1, ms=4.5, ls="none", label=label, zorder=4)
+def _span(ax, values, least: float):
+    """An axis of at least `least` points, so that small differences look small."""
+    low, high = min(values), max(values)
+    room = max(least - (high - low), 0.16 * (high - low)) / 2
+    top = min(high + room, 100.2)
+    bottom = min(low - room, top - least)
+    ax.set_ylim(bottom, top)
+    ax.set_yticks([t for t in ax.get_yticks() if bottom <= t <= top - 0.04 * (top - bottom)])
+
+
+def _paper_marks(ax, x, y, label="paper", ls="none"):
+    ax.plot(x, y, "o", mfc="white", mec=INK, mew=1.1, ms=4.5, ls=ls, lw=1, color=MUTED, label=label,
+            zorder=4)
 
 
 def fig5(reports, out, note=""):
-    fig, axes = plt.subplots(2, 4, figsize=(10, 4.4), layout="constrained")
+    """Top-m counts ties as hits, as in the paper. The reports also have the strict numbers."""
+    fig, axes = plt.subplots(2, 4, figsize=(10, 4.6), layout="constrained")
     for (top, low), d in zip(axes.T, FOUR, strict=True):
         if d not in reports:
             _missing(top, TITLES[d])
@@ -71,22 +87,21 @@ def fig5(reports, out, note=""):
         r = reports[d]
         m, sweep = f"top{r['top_m']}", {int(k): v for k, v in r["k_sweep"].items()}
         ks = sorted(sweep)
-        top.plot(ks, [sweep[k]["top1"] for k in ks], "-o", color=BLUE, label="reproduced")
-        _paper_marks(top, *zip(*PAPER_FIG_5[d].items(), strict=True))
-        low.plot(ks, [sweep[k][m] for k in ks], "-o", color=BLUE, label="reproduced")
-        low.plot(ks, [sweep[k][m + "_keras_ties"] for k in ks], "--s", color=ORANGE, ms=4,
-                 label="reproduced, ties counted as hits")
-        _paper_marks(low, *zip(*PAPER_FIG_5_TOPM[d].items(), strict=True))
-        top.set(title=TITLES[d], ylabel="top-1 accuracy (%)")
-        low.set(xlabel="k in compression", ylabel=f"top-{r['top_m']} accuracy (%)")
-        for ax in (top, low):
+        for ax, key, paper, least in ((top, "top1", PAPER_FIG_5[d], 4),
+                                      (low, m + "_keras_ties", PAPER_FIG_5_TOPM[d], 4)):
+            ours = [sweep[k][key] for k in ks]
+            ax.plot(ks, ours, "-o", color=PURPLE, label="our run")
+            _paper_marks(ax, *zip(*paper.items(), strict=True), ls="--")
+            _span(ax, [*ours, *paper.values()], least)
             ticks = [k for k in (1, 2, 5, 10, 100, 1000) if k <= max(ks)]
             ax.set_xscale("log")
             ax.set_xticks(ticks, [str(k) for k in ticks])
             ax.minorticks_off()
+        top.set(title=TITLES[d], ylabel="top-1 accuracy (%)")
+        low.set(xlabel="k in compression", ylabel=f"top-{r['top_m']} accuracy (%)")
     handles = next((ax.get_legend_handles_labels() for ax in axes[1] if ax.lines), None)
     if handles:
-        fig.legend(*handles, loc="outside lower center", ncols=3)
+        fig.legend(*handles, loc="outside lower center", ncols=2)
     _save(fig, out, "fig5", note)
 
 
@@ -96,90 +111,100 @@ def _macs(name: str) -> float:
 
 def _baseline(ax, r, d):
     if "baseline" in r:
-        ax.plot(_macs("mobilenetv2"), r["baseline"]["top1"], "D", color=ORANGE,
-                label="MobileNetV2, reproduced", zorder=3)
-    ax.plot(_macs("mobilenetv2"), PAPER_TABLE_V[d][0], "D", mfc="white", mec=INK, mew=1.1,
+        ax.plot(_macs("mobilenetv2"), r["baseline"]["top1"], "D", color=ORANGE, ms=6, ls="none",
+                label="MobileNetV2, our run", zorder=3)
+    ax.plot(_macs("mobilenetv2"), PAPER_TABLE_V[d][0], "D", mfc="white", mec=INK, mew=1.1, ms=6,
             ls="none", label="MobileNetV2, paper", zorder=4)
 
 
 def fig6(reports, out, note=""):
-    fig, axes = plt.subplots(2, 2, figsize=(7.4, 5.6), layout="constrained")
-    for ax, d in zip(axes.flat, FOUR, strict=True):
+    """Consecutive variants, as in the paper. The reports have every combination."""
+    fig, axes = plt.subplots(1, 4, figsize=(10, 2.9), layout="constrained")
+    for ax, d in zip(axes, FOUR, strict=True):
         if d not in reports:
             _missing(ax, TITLES[d])
             continue
         r = reports[d]
         names = list(r["single"])
-        points = [(s.split("+"), a) for s, a in r["subsets"].items()]
-        ax.plot([sum(map(_macs, s)) / len(s) for s, _ in points], [a for _, a in points], "o",
-                color=BLUE, mec="white", mew=0.6, ms=5, label="combination of variants")
-        ax.plot(sum(map(_macs, names)) / len(names), r["ensemble"]["top1"], "o", color=AQUA,
-                mec="white", mew=0.8, ms=8, label=f"all variants (k = {r['k']})", zorder=3)
+        n = len(names)
+        x = {(i, j): sum(map(_macs, names[i:j])) / (j - i) for i in range(n)
+             for j in range(i + 1, n + 1)}
+        y = {(i, j): r["subsets"]["+".join(names[i:j])] for i, j in x}
+        for size, color, marker, name in ((1, PALE, "o", "one variant"),
+                                          (2, BLUE, "s", "consecutive variants")):
+            some = [s for s in x if min(s[1] - s[0], 2) == size and s != (0, n)]
+            ax.plot([x[s] for s in some], [y[s] for s in some], marker, color=color, mec="white",
+                    mew=0.5, ms=6, label=name)
+        ax.plot(x[0, n], y[0, n], "o", color=PURPLE, mec="white", mew=0.5, ms=9,
+                label=f"all variants (k = {r['k']})", zorder=3)
         _baseline(ax, r, d)
-        for n in (names[0], names[-1]):
-            ax.annotate(n.capitalize(), (_macs(n), r["single"][n]["top1"]), xytext=(6, -3),
-                        textcoords="offset points", fontsize=7, color=MUTED)
-        ax.set(title=TITLES[d], xlabel="average per-device MACs (M)", ylabel="top-1 accuracy (%)",
-               xlim=(0, 325))
-    handles = max((ax.get_legend_handles_labels() for ax in axes.flat), key=lambda h: len(h[0]))
+        for i in (0, 1, n - 1):
+            ax.annotate(f"V{i + 1}", (x[i, i + 1], y[i, i + 1]), xytext=(6, -3),
+                        textcoords="offset points", fontsize=8, color=MUTED)
+        ax.annotate(f"V1 to V{n}", (x[0, n], y[0, n]), xytext=(-5, 8), textcoords="offset points",
+                    ha="left", fontsize=8, color=PURPLE)
+        ax.annotate("better", (0.56, 0.42), (0.9, 0.16), xycoords="axes fraction", color=MUTED,
+                    ha="center", va="center", arrowprops={"arrowstyle": "-|>", "color": MUTED})
+        ax.set(title=TITLES[d], xlabel="average MACs per device (M)", xlim=(0, 330))
+        ax.margins(y=0.14)
+    axes[0].set_ylabel("top-1 accuracy (%)")
+    handles = max((ax.get_legend_handles_labels() for ax in axes), key=lambda h: len(h[0]))
     if handles[0]:
-        fig.legend(*handles, loc="outside lower center", ncols=4)
+        fig.legend(*handles, loc="outside lower center", ncols=5)
     _save(fig, out, "fig6", note)
 
 
 def fig7(reports, out, note=""):
-    """Same data as the paper's scatter plot. All points share nearly the same MACs, so rows are
-    used in place of the MACs axis."""
+    """Same data as the paper's scatter plot, with one column per missing variant."""
     fig, axes = plt.subplots(1, 4, figsize=(10, 2.7), layout="constrained")
     for ax, d in zip(axes, FOUR, strict=True):
         if d not in reports:
             _missing(ax, TITLES[d])
             continue
         r = reports[d]
-        names = list(r["leave_one_out"])
-        full = r["ensemble"]["top1"]
-        labels = ["all variants", *(f"w/o {n.capitalize()}" for n in names)]
-        values = [full, *r["leave_one_out"].values()]
-        y = range(len(values))
-        ax.hlines(y, values, full, color=GRID, lw=2, zorder=1)
-        ax.axvline(full, color=MUTED, lw=0.8, ls="--")
-        ax.plot(values[1:], list(y)[1:], "o", color=BLUE, ms=6)
-        ax.plot(full, 0, "o", color=AQUA, ms=7)
-        ax.set_yticks(list(y), labels)
-        ax.invert_yaxis()
-        ax.margins(x=0.15)
-        ax.grid(axis="y", visible=False)
-        base = f"MobileNetV2: {r['baseline']['top1']:.1f}" if "baseline" in r else ""
-        ax.set_title(TITLES[d])
-        ax.set_xlabel(f"top-1 accuracy (%)\n{base}")
+        full, without = r["ensemble"]["top1"], [*r["leave_one_out"].values()]
+        x = range(1, len(without) + 1)
+        base = [r["baseline"]["top1"]] if "baseline" in r else []
+        ax.axhline(full, color=PURPLE, lw=1, ls=":")
+        for b in base:
+            ax.axhline(b, color=ORANGE, ls="--", label="MobileNetV2")
+        ax.plot(0, full, "o", color=PURPLE, ms=8, label="all variants")
+        ax.plot(x, without, "s", color=BLUE, ms=6, label="without one variant")
+        ax.set_xticks([0, *x], ["all", *(f"V{i}" for i in x)])
+        ax.set(title=TITLES[d], xlabel="missing variant", xlim=(-0.6, len(without) + 0.6))
+        ax.grid(axis="x", visible=False)
+        _span(ax, [full, *without, *base], 4)
+    axes[0].set_ylabel("top-1 accuracy (%)")
+    handles = max((ax.get_legend_handles_labels() for ax in axes), key=lambda h: len(h[0]))
+    if handles[0]:
+        fig.legend(*handles, loc="outside lower center", ncols=3)
     _save(fig, out, "fig7", note)
 
 
-def _bars(ax, x, y, color, label=None, width=0.7):
+def _bars(ax, x, y, color, label=None, width=0.6):
     ax.bar(x, y, width, color=color, label=label, edgecolor="white", linewidth=1)
 
 
 def _finish_bars(ax, xs, ys, colors):
-    """The papers' axis range, or lower if needed, and the values at the foot of the bars."""
-    low = min(40, 10 * int(min(ys) / 10 - 1))
-    ax.set_ylim(low, 102)
+    """The axis starts at zero, and the values are at the foot of the bars."""
+    ax.set_ylim(0, 105)
     ax.grid(axis="x", visible=False)
     for x, y, color in zip(xs, ys, colors, strict=True):
-        ax.annotate(f"{y:.1f}", (x, low), xytext=(0, 3), textcoords="offset points", ha="center",
-                    va="bottom", rotation=90, fontsize=6.5, zorder=5,
-                    color="white" if color == BLUE else INK)
+        ax.annotate(f"{y:.1f}", (x, 0), xytext=(0, 4), textcoords="offset points", ha="center",
+                    va="bottom", rotation=90, fontsize=8, zorder=5,
+                    color="white" if color in (BLUE, PURPLE) else INK)
 
 
 def _pairs(ax, without, with_kd, paper_without, paper_with, labels):
     x = range(len(labels))
-    for side, ys, paper, color, name in ((-0.2, without, paper_without, ORANGE, "without KD"),
+    for side, ys, paper, color, name in ((-0.2, without, paper_without, PALE, "without KD"),
                                          (0.2, with_kd, paper_with, BLUE, "with KD")):
         xs = [i + side for i in x]
         _bars(ax, xs, ys, color, name, 0.4)
         _paper_marks(ax, xs, paper, "paper" if side > 0 else None)
     n = len(labels)
     _finish_bars(ax, [i + side for side in (-0.2, 0.2) for i in x], [*without, *with_kd],
-                 [ORANGE] * n + [BLUE] * n)
+                 [PALE] * n + [BLUE] * n)
     ax.set_xticks(list(x), labels)
     ax.set_ylabel("test accuracy (%)")
 
@@ -215,13 +240,14 @@ def vip_strategies(reports, out, number: int, dataset: str, note=""):
         summary = [r["slices"]["s3"], e["ensemble"], r["teacher"]]
         paper = PAPER_VIP[dataset][key]
         _bars(ax, range(n), e["members"], BLUE, "variants")
-        for i, (y, color, name) in enumerate(zip(summary, (YELLOW, AQUA, ORANGE), (
+        for i, (y, color, name) in enumerate(zip(summary, (PALE, PURPLE, ORANGE), (
                 "B: single model", "E: ensemble", "T: teacher"), strict=True)):
             _bars(ax, [n + i], [y], color, name)
         _paper_marks(ax, [n, n + 1, n + 2], paper)
         _finish_bars(ax, range(n + 3), [*e["members"], *summary],
-                     [BLUE] * n + [YELLOW, AQUA, ORANGE])
-        ax.set_xticks(range(n + 3), [*(f"V{i + 1}" for i in range(n)), "B", "E", "T"])
+                     [BLUE] * n + [PALE, PURPLE, ORANGE])
+        ax.set_xticks(range(n + 3), [*(f"V{i + 1}" for i in range(n)), "B", "E", "T"],
+                      fontsize=8)
         ax.set(title=f"{TITLES[dataset]}, {title}", ylabel="accuracy (%)")
     handles = axes[2].get_legend_handles_labels()
     if handles[0]:
@@ -313,6 +339,8 @@ def draw(paper: str, runs: str | Path, out: str | Path, note: str = "") -> Path:
         else:
             vip_fig1(reports, out, note)
             for number, d in ((2, "cifar10"), (3, "cifar100"), (4, "imagenet")):
+                if d == "imagenet" and d not in reports:
+                    continue
                 vip_strategies(reports, out, number, d, note)
             vip_fig5(reports, out, note)
             tables = vip_tables(runs)

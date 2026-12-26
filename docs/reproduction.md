@@ -19,7 +19,7 @@ The settings come from the paper and from the configuration files of our 2023 ru
 Corrections to the paper:
 
 * **Fig. 5 e to h.** Top-m accuracy for k = 1 is too high, because classes tied at zero count as hits. Our reports show
-  both ways of counting. Top-1 is not affected in practice.
+  both ways of counting, and our Fig. 5 counts like the paper. Top-1 is not affected in practice.
 * **Section III-D.** The code applies no softmax after decompression, and the numbers in Fig. 4 only fit without it.
 * **Table I.** The input areas are wrong after the row with 32 × ρ²/16.
 * **Eq. (3)** counts one byte per class index. ImageNet needs two.

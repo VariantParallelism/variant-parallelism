@@ -10,7 +10,7 @@ pytest.importorskip("matplotlib")
 from variant_parallelism.figures import draw  # noqa: E402
 
 RESULTS = Path(__file__).parent.parent / "results"
-EXPECTED = {"vp": {"fig5", "fig6", "fig7"}, "vip": {"fig1", "fig2", "fig3", "fig4", "fig5"}}
+EXPECTED = {"vp": {"fig5", "fig6", "fig7"}, "vip": {"fig1", "fig2", "fig3", "fig5"}}
 
 
 @pytest.mark.parametrize("paper", ["vp", "vip"])
