@@ -21,7 +21,7 @@ are in [results/](../results/).
 |---|---|---|
 | Rotated every training image, also at test time | rotates half of the training images, none at test time | Rotation interpolates and blurs. Models that never saw a sharp image lose about 1 point on sharp ones (measured on four ImageNet variants, 10 000 images). |
 | MixUp coefficients drawn once, reused for the whole run | new ones for every batch | a bug |
-| Dropout, random crop and flips active at test time, results averaged over 20 runs | deterministic, centre crop | reproducible, and the same model is deployed |
+| Dropout, random crop and flips active at test time, results averaged over 20 runs | deterministic, centre crop | reproducible, and matches the deployed model |
 | Bicubic resizing in training, bilinear when exported to TFLite | bilinear everywhere | trains what is deployed |
 | Batch 512/128 in the recovered configuration file | 128/64 (Food-101: 128/32) | the paper's values |
 
@@ -46,7 +46,7 @@ The learning-rate decay watches *training* accuracy, so the test set is not used
 The MobileNetV2 baselines we trained score 1.1 to 2.4 points above Table V on every dataset except MNIST (+0.1).
 On CIFAR-10 this reverses a conclusion: the paper has the combined variants ahead of the baseline
 (95.7 against 95.2), here the baseline is ahead (96.7 against 95.8). On CIFAR-100 its lead grows from
-0.6 to 2.4 points. We have not established why. Baseline and variants use the same schedule here.
+0.6 to 2.4 points. We have not established why. Baseline and variants share one training schedule here.
 
 ### ImageNet
 
@@ -55,8 +55,8 @@ We did not run a baseline. The README quotes the 71.3 % that
 
 Training needs about 1.28 M images × 75 epochs, so the reported numbers use the weights of the
 March 2023 run, imported with `variant_parallelism.legacy` and evaluated with
-`legacy_view: true` (the flips and rotations those models had built in). It is close to, but not
-the same run as, the one in the paper.
+`legacy_view: true` (the flips and rotations those models had built in). It is close to the run in the
+paper, but not identical.
 
 ## VIP (Globecom 2025)
 
@@ -66,7 +66,7 @@ The original code was not available. This is a new implementation of the text of
 |---|---|
 | slice layers | the `*_1_relu` layers that match the sizes in Table I (e.g. `conv5_block1_1_relu`: 9.12 M parameters, 34.8 MB) |
 | input resolution for CIFAR | 224, chosen with the teacher's learning rate (see below) |
-| α and temperature of the distillation loss | 0.1 and 10, the values of the Keras distillation example, whose loss has the same form |
+| α and temperature of the distillation loss | 0.1 and 10, the values of the Keras distillation example, whose loss has this form |
 | the five filters | the four named in Section IV-C plus random saturation (Section III-C) |
 | the eight crops | 6, 12, 15 and 20 %, each from the centre and from a corner |
 | teacher training | 2 frozen epochs (1e-3) and 10 fine-tuning epochs (3e-5), random flips; none for students |
@@ -92,7 +92,7 @@ are fitted to the published numbers and are not an independent confirmation of t
 | **224** | **3e-5** | **82.9** | **72.2** |
 | paper | | 83.6 | 76.8 |
 
-With the same settings the CIFAR-10 teacher reaches 96.1 (paper: 95.4). An earlier CIFAR-10 run with
+With these settings the CIFAR-10 teacher reaches 96.1 (paper: 95.4). An earlier CIFAR-10 run with
 input 128 and 1e-4 is kept in `results/vip-cifar10-input128`.
 
 ### Open gap: CIFAR-100 students
@@ -101,7 +101,7 @@ The V3 student reaches 72.2 instead of 76.8 and the ensembles 73.5 to 75.1 inste
 A better teacher hardly changes this: from 78.4 to 82.9 for the teacher, the ensembles moved by
 -0.7 to +1.3 points. Changing what the paper leaves open for students did not help either (single runs):
 
-| student setting (same teacher) | V3 |
+| student setting (teacher unchanged) | V3 |
 |---|---|
 | default: no flips, batch 128, α = 0.1, temperature 10 | 72.2 |
 | flips, batch 64 | 72.1 |

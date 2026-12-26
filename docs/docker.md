@@ -18,10 +18,10 @@ docker run --rm --gpus all --shm-size 8g --user "$(id -u):$(id -g)" \
 
 Use `vip` instead of `vp` for the VIP paper, and add `--quick` for a check that takes minutes. Without a
 GPU, leave out `--gpus all`; only `--quick` is practical then. **The GPU path of this image is untested**: we
-had no machine with both Docker and an NVIDIA GPU. The same packages were used for `results/` outside a
+had no machine with both Docker and an NVIDIA GPU. We produced `results/` with these packages, but outside a
 container. Datasets stay in `vp-data`, models and logs
-in `vp-runs`, figures in `vp-runs/figures`. Run the same command again to continue after an
-interruption.
+in `vp-runs`, figures in `vp-runs/figures`. To continue after an interruption, repeat the
+command.
 
 To redraw the figures from the published results, without data or GPU:
 

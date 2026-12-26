@@ -61,5 +61,5 @@ unencrypted; use a VPN or SSH tunnels otherwise. Messages are JSON and raw array
 ## Without devices
 
 `scripts/local_cluster.sh MANIFEST samples.npz` starts one process per variant, each on its own core.
-`scripts/fault_tolerance.py` does the same and kills them one by one. `vp worker` can also emulate
+`scripts/fault_tolerance.py` also starts them and then kills one after another. `vp worker` can also emulate
 problems: `--delay-ms`, `--jitter-ms`, `--drop-rate`.

@@ -9,7 +9,7 @@ difference.
 | | check the setup | redraw the figures | full run |
 |---|---|---|---|
 | hardware | x86_64, no GPU needed | any computer | at least one NVIDIA GPU with 9 GB and 12 GB of RAM; we used two GPUs with 46 GB each, 40 cores, 128 GB of RAM |
-| software | Python 3.12 or Docker | Python 3.12 or Docker | the same, plus a driver for CUDA 12 |
+| software | Python 3.12 or Docker | Python 3.12 or Docker | Python 3.12 or Docker, plus a driver for CUDA 12 |
 | data | CIFAR-10, downloaded | none | up to 25 GB per dataset, downloaded; ImageNet on request |
 | time | minutes | about a minute | about 12 hours for VP, 6 hours for VIP |
 
@@ -25,7 +25,7 @@ difference.
    measured ones. Our own are in [figures/](figures/) and [results/](results/).
 
 To redraw our figures without training: `vp figures vp --runs results --out my-figures`, or `vip` in place of
-the second `vp`. The same commands work in a container, see [docs/docker.md](docs/docker.md).
+the second `vp`. These commands also work in a container, see [docs/docker.md](docs/docker.md).
 
 ## Which output belongs to what
 
@@ -37,7 +37,7 @@ the second `vp`. The same commands work in a container, see [docs/docker.md](doc
 | VP Tables II, V, VI | `figures/vp/tables.md` | model sizes, single models, latency |
 | VIP Fig. 1 | `figures/vip/fig1` | slices of ResNet50, with and without distillation |
 | VIP Fig. 2, 3 | `figures/vip/fig2`, `fig3` | filter and crop ensembles, CIFAR-10 and CIFAR-100 |
-| VIP Fig. 4 | `figures/vip/fig4` | the same on ImageNet, **not run** |
+| VIP Fig. 4 | `figures/vip/fig4` | filter and crop ensembles, ImageNet, **not run** |
 | VIP Fig. 5 | `figures/vip/fig5` | variants trained with class imbalance |
 | VIP Table I | `figures/vip/tables.md` | model sizes |
 
