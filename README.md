@@ -45,6 +45,9 @@ git clone https://github.com/VariantParallelism/variant-parallelism && cd varian
 
 This needs Linux on x86_64, Python 3.12, and an NVIDIA GPU with 9 GB. More in [ARTIFACT.md](ARTIFACT.md).
 
+You can find our results on the [project page](https://variantparallelism.github.io/#results). This code is a rewrite, and
+[docs/reproduction.md](docs/reproduction.md) explains where it differs from the papers.
+
 ## Train and run your own
 
 ```bash
@@ -59,28 +62,6 @@ scripts/local_cluster.sh runs/vp-cifar10/tflite-dynamic/manifest.json samples.np
 ```
 
 The last line runs every variant as a process on your machine. For real devices, see [docs/devices.md](docs/devices.md).
-
-## Results
-
-Top-1 accuracy in percent, with the value of the paper in brackets.
-
-| VP | variants | combined | MobileNetV2 |
-|---|---|---|---|
-| CIFAR-10 | 5 | 95.8 (95.7) | 96.7 (95.2) |
-| CIFAR-100 | 5 | 80.2 (79.9) | 82.6 (80.5) |
-| Food-101 | 7 | 79.8 (77.6) | 82.1 (79.7) |
-| MNIST | 5 | 99.5 | 99.5 (99.4) |
-| Fashion-MNIST | 5 | 95.7 | 95.6 (94.4) |
-| SVHN | 5 | 96.9 | 96.6 (95.5) |
-| ImageNet | 7 | 69.5 (69.0) | 71.3 by [Keras](https://keras.io/api/applications/) (67.5) |
-
-| VIP | teacher | filter | crop | class imbalance |
-|---|---|---|---|---|
-| CIFAR-10 | 96.1 (95.4) | 92.9 (90.8) | 92.0 (90.9) | 92.8 (90.0) |
-| CIFAR-100 | 82.9 (83.6) | 75.1 (80.6) | 73.5 (81.6) | 74.5 (81.6) |
-
-On one CPU core, V1 to V6 are 12.8 to 2.4 times faster than MobileNetV2 (paper: 13.2 to 2.5). This code is a rewrite,
-and [docs/reproduction.md](docs/reproduction.md) explains where it differs from the papers.
 
 ## Citation
 
