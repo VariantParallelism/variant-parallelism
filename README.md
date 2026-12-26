@@ -6,7 +6,7 @@
   <br>
   <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/Artifact-available-1C39BB" alt="Artifact available"></a>
   <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/Artifact-functional-CC3333" alt="Artifact functional"></a>
-  <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/VP%20results-reproduced%20by%20us-CA910D" alt="VP results reproduced by us"></a>
+  <a href="ARTIFACT.md"><img src="https://img.shields.io/badge/VP%20results-reproduced-CA910D" alt="VP results reproduced"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Apache--2.0-00776a" alt="Licence"></a>
 </p>
 
