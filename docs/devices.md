@@ -5,7 +5,7 @@ sends each one its variant, so nothing has to be copied by hand.
 
 ## 1. On every worker
 
-Any Linux or macOS machine with Python 3.10 or newer (Raspberry Pi OS 64-bit, Jetson, a normal computer):
+Any Linux or macOS machine with Python 3.10 or newer (Raspberry Pi OS 64-bit, a normal computer):
 
 ```bash
 python3 -m venv ~/vp && . ~/vp/bin/activate
@@ -13,6 +13,9 @@ pip install "variant-parallelism[worker] @ git+https://github.com/VariantParalle
 export VP_TOKEN=choose-a-secret
 vp worker --threads 4
 ```
+
+The Jetson Nano comes with an older Python. Use the container there, as described in the
+[demo](https://github.com/VariantParallelism/demo#run-it-on-raspberry-pi-and-jetson-nano-boards).
 
 This installs NumPy and LiteRT, not TensorFlow. To start it at boot, see
 [scripts/vp-worker.service](../scripts/vp-worker.service).

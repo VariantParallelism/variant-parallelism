@@ -8,7 +8,7 @@
 
 # Variant Parallelism
 
-Fast distributed inference for small devices that keeps answering when devices fail.
+Fast distributed neural network inference for edge and IoT devices that keeps answering when devices fail.
 
 Instead of cutting one network into pieces, every device runs a complete, lightweight *variant* of a base
 model. The devices see the same input, each sends back its top k classes in only a few bytes, and a requester
