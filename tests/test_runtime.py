@@ -1,4 +1,4 @@
-"""The real master and workers over real sockets, with a stand-in for the TFLite model."""
+"""The real requester and workers over real sockets, with a stand-in for the TFLite model."""
 
 import socket
 import threading
@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from variant_parallelism.runtime import protocol, worker
-from variant_parallelism.runtime.master import Deployment, Master, NoAnswer
+from variant_parallelism.runtime.requester import Deployment, NoAnswer, Requester
 from variant_parallelism.runtime.worker import Worker
 
 IMAGE = np.zeros((4, 4, 3), np.uint8)
@@ -54,7 +54,7 @@ def deploy(ws, labels, weights=None):
 
 
 def fast(deps, **kw):
-    return Master(deps, heartbeat_s=0.1, retry_s=0.05, **kw)
+    return Requester(deps, heartbeat_s=0.1, retry_s=0.05, **kw)
 
 
 def test_weighted_vote(workers):

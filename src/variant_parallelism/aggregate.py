@@ -1,7 +1,7 @@
 """Compression, decompression, scaling and aggregation of predictions. NumPy only.
 
 Everything here is shared by the offline evaluation and the distributed runtime, so the
-numbers in the reports are produced by the same code that runs on the master node.
+numbers in the reports are produced by the same code that runs on the requester node.
 """
 
 from __future__ import annotations

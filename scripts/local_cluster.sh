@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Emulate a cluster on one machine: one worker process per variant, each pinned to one core.
-# Usage: scripts/local_cluster.sh MANIFEST SAMPLES.npz [extra `vp master` options]
+# Usage: scripts/local_cluster.sh MANIFEST SAMPLES.npz [extra `vp requester` options]
 set -euo pipefail
 manifest=$1 samples=$2
 shift 2
@@ -20,4 +20,4 @@ for name in $names; do
   echo "  - {host: 127.0.0.1, port: $((port + i)), variant: $name}" >> "$tmp/cluster.yaml"
   i=$((i + 1))
 done
-vp master "$tmp/cluster.yaml" --manifest "$manifest" --images "$samples" "$@"
+vp requester "$tmp/cluster.yaml" --manifest "$manifest" --images "$samples" "$@"

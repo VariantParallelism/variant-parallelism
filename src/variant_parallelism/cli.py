@@ -115,8 +115,8 @@ def _worker(a):
         w.close()
 
 
-def _master(a):
-    from .runtime.master import Master, NoAnswer, load_deployments
+def _requester(a):
+    from .runtime.requester import NoAnswer, Requester, load_deployments
 
     cluster = yaml.safe_load(Path(a.cluster).read_text())
     deployments = load_deployments(a.manifest, cluster["nodes"])
@@ -130,7 +130,7 @@ def _master(a):
         raise SystemExit(f"expected uint8 images of {size}x{size}x3, got {images.shape[1:]}")
     images = images[: a.limit]
     deadline = a.deadline_ms or cluster.get("deadline_ms", 200)
-    with Master(deployments, cluster.get("k", 2), a.token) as m:
+    with Requester(deployments, cluster.get("k", 2), a.token) as m:
         ready = m.wait_ready(a.min_nodes, a.wait)
         print(f"{len(ready)}/{len(deployments)} nodes ready: {', '.join(ready) or 'none'}")
         if not ready:
@@ -248,7 +248,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--data", default=data_dir)
     s.add_argument("--out")
 
-    s = add("samples", _samples, "Save test images to an .npz file for `vp master`")
+    s = add("samples", _samples, "Save test images to an .npz file for `vp requester`")
     s.add_argument("dataset")
     s.add_argument("--count", type=int, default=500)
     s.add_argument("--data", default=data_dir)
@@ -260,7 +260,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--runs", type=int, default=100)
     s.add_argument("--out", help="also write the results as JSON")
 
-    s = add("worker", _worker, "Run a worker node; the master sends it a model")
+    s = add("worker", _worker, "Run a worker node; the requester sends it a model")
     s.add_argument("--host", default="0.0.0.0")
     s.add_argument("--port", type=int, default=7700)
     s.add_argument("--name")
@@ -270,7 +270,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--jitter-ms", type=float, default=0)
     s.add_argument("--drop-rate", type=float, default=0, help="emulate lost answers")
 
-    s = add("master", _master, "Deploy variants to the workers and classify images")
+    s = add("requester", _requester, "Deploy variants to the workers and classify images")
     s.add_argument("cluster", help="YAML file with the nodes, k and deadline_ms")
     s.add_argument("--manifest", required=True)
     s.add_argument("--images", required=True)

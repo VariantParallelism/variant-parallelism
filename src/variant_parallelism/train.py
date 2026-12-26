@@ -1,4 +1,4 @@
-"""Joint training of a variant family (IoT-J paper, Section IV-B)."""
+"""Joint training of a variant family (VP paper, Section IV-B)."""
 
 from __future__ import annotations
 

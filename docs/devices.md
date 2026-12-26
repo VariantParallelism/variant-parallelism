@@ -1,6 +1,6 @@
 # Running on real devices
 
-A cluster is one **master** and any number of **workers**. Workers start without a model: the master
+A cluster is one **requester** and any number of **workers**. Workers start without a model: the requester
 sends each one its variant, so nothing has to be copied by hand.
 
 ## 1. On every worker
@@ -17,7 +17,7 @@ vp worker --threads 4
 This installs NumPy and LiteRT, not TensorFlow. To start it at boot, see
 [scripts/vp-worker.service](../scripts/vp-worker.service).
 
-## 2. On the master
+## 2. On the requester
 
 Export the variants, list your devices, and run:
 
@@ -26,24 +26,24 @@ vp export runs/vp-cifar10 --quant dynamic
 vp samples cifar10 --count 500 --out samples.npz
 cp configs/cluster.example.yaml cluster.yaml     # edit hosts and variants
 export VP_TOKEN=choose-a-secret
-vp master cluster.yaml --manifest runs/vp-cifar10/tflite-dynamic/manifest.json --images samples.npz
+vp requester cluster.yaml --manifest runs/vp-cifar10/tflite-dynamic/manifest.json --images samples.npz
 ```
 
 It prints accuracy, latency percentiles and per-device compute times. From Python:
 
 ```python
-from variant_parallelism.runtime.master import Master, load_deployments
+from variant_parallelism.runtime.requester import Requester, load_deployments
 
 nodes = [{"host": "192.168.1.11", "variant": "v1"}, {"host": "192.168.1.12", "variant": "v5"}]
-with Master(load_deployments("manifest.json", nodes)) as master:
-    master.wait_ready()
-    result = master.infer(image, deadline_ms=100)   # uint8 array, H x W x 3
+with Requester(load_deployments("manifest.json", nodes)) as requester:
+    requester.wait_ready()
+    result = requester.infer(image, deadline_ms=100)   # uint8 array, H x W x 3
     print(result.label, result.answered, result.latency_ms)
 ```
 
 ## Behaviour
 
-* The master answers when all live workers have replied or the deadline passes, with whatever it has.
+* The requester answers when all live workers have replied or the deadline passes, with whatever it has.
 * A worker that disconnects is retried twice a second and gets its model again. A silent one (power
   loss) is dropped after three missed heartbeats; until then each request waits for the deadline.
 * A worker that falls behind skips to the newest request.

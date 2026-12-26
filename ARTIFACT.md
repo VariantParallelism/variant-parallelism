@@ -8,7 +8,7 @@ difference.
 
 | | check the setup | redraw the figures | full run |
 |---|---|---|---|
-| hardware | x86_64, no GPU needed | any computer | NVIDIA GPU; we used two A40 (46 GB), 40 cores, 128 GB RAM |
+| hardware | x86_64, no GPU needed | any computer | at least one NVIDIA GPU with 9 GB and 12 GB of RAM; we used two GPUs with 46 GB each, 40 cores, 128 GB of RAM |
 | software | Python 3.12 or Docker | Python 3.12 or Docker | the same, plus a driver for CUDA 12 |
 | data | CIFAR-10, downloaded | none | up to 25 GB per dataset, downloaded; ImageNet on request |
 | time | minutes | about a minute | about 12 hours for VP, 6 hours for VIP |

@@ -1,4 +1,4 @@
-"""Worker node: receives a TFLite variant from the master and answers inference requests.
+"""Worker node: receives a TFLite variant from the requester and answers inference requests.
 
 Needs only NumPy and a TFLite interpreter, so it runs on a Raspberry Pi or similar.
 """
@@ -51,7 +51,7 @@ class TFLiteModel:
 
 
 class Worker:
-    """Serves one master at a time per connection; every connection has its own model.
+    """Serves one requester at a time per connection; every connection has its own model.
 
     `delay_ms`, `jitter_ms` and `drop_rate` emulate slow, irregular or failing devices.
     """

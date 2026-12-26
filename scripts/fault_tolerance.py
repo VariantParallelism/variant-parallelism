@@ -1,4 +1,4 @@
-"""Kill real worker processes one by one while the master keeps answering (Section IV-G).
+"""Kill real worker processes one by one while the requester keeps answering (Section IV-G).
 
     python scripts/fault_tolerance.py MANIFEST SAMPLES.npz --out faults.json
 
@@ -16,7 +16,7 @@ import time
 
 import numpy as np
 
-from variant_parallelism.runtime.master import Master, NoAnswer, load_deployments
+from variant_parallelism.runtime.requester import NoAnswer, Requester, load_deployments
 
 
 def start(port, cpu, *extra):
@@ -65,7 +65,7 @@ def main():
               "{p99_ms:.1f} |".format(**rows[-1]), flush=True)
 
     try:
-        with Master(load_deployments(a.manifest, nodes)) as m:
+        with Requester(load_deployments(a.manifest, nodes)) as m:
             if len(m.wait_ready(timeout=60)) < len(names):
                 raise SystemExit("not all workers came up")
             print("| phase | alive | mean answers | unanswered | top-1 | p50 ms | p99 ms |")

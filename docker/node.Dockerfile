@@ -1,4 +1,4 @@
-# Runs a worker or a master on an edge device. NumPy and LiteRT only; x86_64 and arm64.
+# Runs a worker or a requester on an edge device. NumPy and LiteRT only; x86_64 and arm64.
 FROM python:3.12-slim-bookworm
 ENV PIP_NO_CACHE_DIR=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app

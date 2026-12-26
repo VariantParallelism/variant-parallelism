@@ -1,19 +1,20 @@
 <p align="center">
   <a href="https://variantparallelism.github.io"><img src="https://img.shields.io/badge/Project%20page-variantparallelism.github.io-00776a" alt="Project page"></a>
-  <a href="https://doi.org/10.1109/JIOT.2023.3285877"><img src="https://img.shields.io/badge/VP-IEEE%20IoT--J%202024-00776a" alt="VP paper"></a>
-  <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858"><img src="https://img.shields.io/badge/VIP-GLOBECOM%20Workshops%202025-00776a" alt="VIP paper"></a>
+  <a href="https://doi.org/10.1109/JIOT.2023.3285877"><img src="https://img.shields.io/badge/VP-IEEE%20Internet%20of%20Things%20Journal%202024-00776a" alt="VP paper"></a>
+  <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858"><img src="https://img.shields.io/badge/VIP-Globecom%202025-00776a" alt="VIP paper"></a>
   <a href="https://github.com/VariantParallelism/demo"><img src="https://img.shields.io/badge/Live%20demo-VariantParallelism%2Fdemo-00776a" alt="Live demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Apache--2.0-00776a" alt="Licence"></a>
 </p>
 
 # Variant Parallelism
 
-Distributed inference for small devices that keeps working when devices fail.
+Fast distributed inference for small devices that keeps answering when devices fail.
 
-Instead of cutting one network into pieces, every device runs a complete, lightweight *variant* of it.
-The devices see the same input, each sends back its top-k classes (10 bytes for k = 2), and a master
-combines whatever arrives before a deadline. One answer is enough for a prediction; more answers make
-it more accurate.
+Instead of cutting one network into pieces, every device runs a complete, lightweight *variant* of a base
+model. The devices see the same input, each sends back its top k classes in only a few bytes, and a requester
+combines whatever arrives before a deadline. The combined accuracy is comparable to the base model, while a
+single variant runs up to 13 times faster. One answer is enough for a prediction, and more answers make it more
+accurate.
 
 This repository contains the code for two papers and a runtime for real devices:
 
@@ -21,11 +22,21 @@ This repository contains the code for two papers and a runtime for real devices:
   Distributed Inference on IoT Devices*, IEEE Internet of Things Journal 11(1), 2024.
   [doi:10.1109/JIOT.2023.3285877](https://doi.org/10.1109/JIOT.2023.3285877)
 * **VIP**: Navidreza Asadi, Sagnik Dutta, Wolfgang Kellerer, *Variant Generation and Diversity Strategies for Enhanced
-  Variant Parallelism in Edge AI*, IEEE GLOBECOM Workshops 2025.
+  Variant Parallelism in Edge AI*, IEEE Globecom Workshops 2025.
   [doi:10.1109/GCWkshps68340.2025.11590858](https://doi.org/10.1109/GCWkshps68340.2025.11590858)
 
 It is a rewrite for current TensorFlow and Keras 3, not the code the papers were produced with.
 [docs/reproduction.md](docs/reproduction.md) lists every difference, and errors found in the papers.
+
+## Minimum requirements
+
+| | hardware | software |
+|---|---|---|
+| run a variant on a device | 64-bit CPU, 100 MB of free memory | Linux or macOS, Python 3.10 or Docker |
+| redraw the figures from our results | any computer | Python 3.12 or Docker |
+| train and reproduce | x86_64, one NVIDIA GPU with 9 GB, 12 GB of RAM, up to 25 GB of disk space per dataset | Linux, Python 3.12 or Docker, a driver for CUDA 12 |
+
+These values are for one training job at a time. We trained on a larger machine, see [ARTIFACT.md](ARTIFACT.md).
 
 ## Install
 
@@ -74,7 +85,7 @@ Figures appear in `runs/figures/`. An interrupted run continues when started aga
 | | VP | VIP |
 |---|---|---|
 | check that everything runs | `./reproduce.sh vp --quick`, minutes | `./reproduce.sh vip --quick`, minutes |
-| full run on two NVIDIA A40 (46 GB), 40 cores, 128 GB RAM | about 12 hours | about 6 hours |
+| full run on a machine with two GPUs (46 GB each) | about 12 hours | about 6 hours |
 | redraw from our results, no GPU | `vp figures vp --runs results` | `vp figures vip --runs results` |
 
 A smaller GPU works but takes longer; the number of parallel jobs adapts to its memory. ImageNet must be
@@ -86,7 +97,7 @@ requested separately, and without it the ImageNet panels stay empty: see
 Top-1 accuracy in percent, one training run per dataset. Full reports are in [results/](results/), figures in
 [figures/](figures/).
 
-**VP**, all variants combined, each sending its top 2 classes (paper values in brackets):
+**VP**, all variants combined, each sending its top k = 2 classes (paper values in brackets):
 
 | dataset | variants | combined | MobileNetV2 baseline |
 |---|---|---|---|
@@ -115,7 +126,7 @@ the variants do not beat the baseline here, although they do in the paper.
 [docs/reproduction.md](docs/reproduction.md#open-gap-cifar-100-students).
 On CIFAR-10 the ensembles exceed it, and distillation helps at every slice size, as in Fig. 1.
 
-**Exported models** (LiteRT). Latency is for Food-101 on one core of a Xeon Silver 4316, not on an edge
+**Exported models** (LiteRT). Latency is for Food-101 on one CPU core of a server, not on an edge
 device; combined accuracy is for k = 2 on the full test sets:
 
 | | float32 | dynamic (default) | int8 |
@@ -138,8 +149,8 @@ paper 13.2 to 2.5 times.
 The dashed lines explain the high top-m accuracy at k = 1 in the paper: it counts classes tied at zero as
 hits.
 
-The multi-device runtime has been tested with separate processes on one server and with containers on one
-laptop, not yet on separate devices.
+The multi-device runtime has been tested with separate processes and with containers on a single machine, not
+yet on separate devices.
 
 ## Layout
 
@@ -151,14 +162,14 @@ src/variant_parallelism/
   predict.py, report.py        cached predictions; tables of both papers
   export.py                    TFLite export, checked against Keras
   legacy.py                    imports the original 2021-2023 checkpoints
-  runtime/                     wire protocol, worker, master
+  runtime/                     wire protocol, worker, requester
   figures.py                   figures and tables
 configs/                       one YAML file per experiment
 docker/                        images and a containerised cluster
 reproduce.sh                   one command per paper
 ```
 
-Offline evaluation and the master share `aggregate.py`, so reported accuracy is what a cluster delivers.
+Offline evaluation and the requester share `aggregate.py`, so reported accuracy is what a cluster delivers.
 Run the tests with `pytest`.
 
 ## Licence and citation

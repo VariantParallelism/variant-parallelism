@@ -1,4 +1,4 @@
-"""Export trained variants to TFLite, with a manifest the master node can read."""
+"""Export trained variants to TFLite, with a manifest the requester node can read."""
 
 from __future__ import annotations
 

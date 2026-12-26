@@ -1,4 +1,4 @@
-"""Master node: deploys variants, multicasts inputs and aggregates whatever arrives in time."""
+"""Requester node: deploys variants, multicasts inputs and aggregates whatever arrives in time."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from ..aggregate import aggregate, decompress
 from . import protocol
 from .protocol import Msg
 
-log = logging.getLogger("vp.master")
+log = logging.getLogger("vp.requester")
 
 
 class NoAnswer(RuntimeError):
@@ -50,11 +50,11 @@ class Prediction:
 
 
 class _Link(threading.Thread):
-    """Keeps one worker connected and loaded; reconnects for as long as the master lives."""
+    """Keeps one worker connected and loaded; reconnects for as long as the requester lives."""
 
-    def __init__(self, master: Master, slot: int, dep: Deployment):
+    def __init__(self, requester: Requester, slot: int, dep: Deployment):
         super().__init__(daemon=True)
-        self.master, self.slot, self.dep = master, slot, dep
+        self.requester, self.slot, self.dep = requester, slot, dep
         self.key = f"{dep.variant}@{dep.host}:{dep.port}"
         self.sock: socket.socket | None = None
         self.ready = threading.Event()
@@ -62,19 +62,19 @@ class _Link(threading.Thread):
         self._send_lock = threading.Lock()
 
     def run(self) -> None:
-        while not self.master.closed.is_set():
+        while not self.requester.closed.is_set():
             try:
                 self._session()
             except (OSError, KeyError, ValueError) as e:
                 self.last_error = str(e) or type(e).__name__
-            if self.ready.is_set() and not self.master.closed.is_set():
+            if self.ready.is_set() and not self.requester.closed.is_set():
                 log.warning("lost %s: %s", self.key, self.last_error)
             self.ready.clear()
-            self.master._changed()
-            self.master.closed.wait(self.master.retry_s)
+            self.requester._changed()
+            self.requester.closed.wait(self.requester.retry_s)
 
     def _session(self) -> None:
-        dep, m = self.dep, self.master
+        dep, m = self.dep, self.requester
         with socket.create_connection((dep.host, dep.port), timeout=m.connect_timeout_s) as s:
             s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             # Silent peers (power loss, cable pulled) are found by missing PONGs.
@@ -108,9 +108,9 @@ class _Link(threading.Thread):
         return meta
 
     def _heartbeat(self, sock) -> None:
-        while self.sock is sock and self.ready.is_set() and not self.master.closed.is_set():
+        while self.sock is sock and self.ready.is_set() and not self.requester.closed.is_set():
             self.send(Msg.PING, {}, b"", sock)
-            time.sleep(self.master.heartbeat_s)
+            time.sleep(self.requester.heartbeat_s)
 
     def send(self, kind: Msg, meta: dict, body: bytes, sock=None) -> bool:
         sock = sock or self.sock
@@ -122,7 +122,7 @@ class _Link(threading.Thread):
             return False
 
 
-class Master:
+class Requester:
     def __init__(self, deployments: list[Deployment], k: int = 2, token: str | None = None,
                  heartbeat_s: float = 1.0, retry_s: float = 0.5, connect_timeout_s: float = 3.0):
         if not deployments:
@@ -141,7 +141,7 @@ class Master:
         for link in self.links:
             link.start()
 
-    def __enter__(self) -> Master:
+    def __enter__(self) -> Requester:
         return self
 
     def __exit__(self, *_) -> None:

@@ -11,7 +11,7 @@ import numpy as np
 from .aggregate import aggregate, compress, decompress, payload_bytes, scale_factors, topm_accuracy
 from .variants import get_variant
 
-# Table V of the IoT-J paper: baseline, then V1..V5 or V1..V7 (top-1 accuracy).
+# Table V of the VP paper: baseline, then V1..V5 or V1..V7 (top-1 accuracy).
 PAPER_TABLE_V = {
     "cifar10": [95.16, 91.76, 93.07, 93.81, 94.43, 94.62],
     "mnist": [99.37, 99.38, 99.41, 99.41, 99.42, 99.46],
@@ -54,7 +54,7 @@ PAPER_VIP = {
 
 
 def ensemble(probs: np.ndarray, weights: np.ndarray, k: int) -> np.ndarray:
-    """Exactly what the master computes, for a whole test set. `probs` is (V, N, C)."""
+    """Exactly what the requester computes, for a whole test set. `probs` is (V, N, C)."""
     c = probs.shape[-1]
     if k < c:
         probs = np.stack([decompress(*compress(p, k), c) for p in probs])

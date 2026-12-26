@@ -1,7 +1,7 @@
 """Reproduce the papers: datasets, training, evaluation, latency, then every figure and table.
 
-    ./reproduce.sh vp                    # Variant Parallelism, IoT-J 2024
-    ./reproduce.sh vip                   # VIP, GLOBECOM Workshops 2025
+    ./reproduce.sh vp                    # Variant Parallelism, IEEE Internet of Things Journal 2024
+    ./reproduce.sh vip                   # VIP, Globecom 2025
     ./reproduce.sh vp --quick            # minutes instead of hours; checks that everything runs
 
 Finished jobs are skipped, so an interrupted run continues when it is started again. Figures and

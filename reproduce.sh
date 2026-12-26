@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One command per paper: datasets, training, evaluation, figures and tables.
-#   ./reproduce.sh vp  [options]     Variant Parallelism, IoT-J 2024
-#   ./reproduce.sh vip [options]     VIP, GLOBECOM Workshops 2025
+#   ./reproduce.sh vp  [options]     Variant Parallelism, IEEE Internet of Things Journal 2024
+#   ./reproduce.sh vip [options]     VIP, Globecom 2025
 # Uses the active virtual environment, or creates .venv. `./reproduce.sh --help` lists the options.
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -3,7 +3,7 @@
 | image | content | platforms |
 |---|---|---|
 | `ghcr.io/variantparallelism/artifact` | training, evaluation, figures; TensorFlow with CUDA | x86_64 |
-| `ghcr.io/variantparallelism/node` | worker and master for edge devices; NumPy and LiteRT | x86_64, arm64 |
+| `ghcr.io/variantparallelism/node` | worker and requester for edge devices; NumPy and LiteRT | x86_64, arm64 |
 
 ## Reproduce a paper
 
@@ -33,14 +33,14 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/vp-runs:/runs" --entrypoint 
 ## Run a cluster
 
 On every device: `docker run -d --restart unless-stopped -p 7700:7700 -e VP_TOKEN=choose-a-secret
-ghcr.io/variantparallelism/node`. Then follow [devices.md](devices.md) for the master.
+ghcr.io/variantparallelism/node`. Then follow [devices.md](devices.md) for the requester.
 
 All on one machine, with one container per device:
 
 ```bash
 export VP_MODELS=/path/to/tflite-dynamic     # folder with manifest.json, from `vp export` or a release
 export VP_SAMPLES=/path/to/samples.npz       # from `vp samples` or a release
-docker compose -f docker/compose.yaml up --abort-on-container-exit --exit-code-from master
+docker compose -f docker/compose.yaml up --abort-on-container-exit --exit-code-from requester
 ```
 
 ## Build the images
